@@ -2,20 +2,39 @@
 
 namespace App\Models;
 
+use Database\Factories\ElectionScheduleFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ElectionSchedule extends Model
 {
-    use HasUuids;
+    /** @use HasFactory<ElectionScheduleFactory> */
+    use HasFactory, HasUuids;
 
-    protected $casts = [
-        'vote_start_at' => 'datetime',
-        'vote_end_at' => 'datetime',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
+    /**
+     * @var list<string>
+     */
+    protected $fillable = [
+        'period_id',
+        'scope_faculty_id',
+        'vote_start_at',
+        'vote_end_at',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'vote_start_at' => 'datetime',
+            'vote_end_at' => 'datetime',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+        ];
+    }
 
     /**
      * @return BelongsTo<ElectionPeriod, $this>

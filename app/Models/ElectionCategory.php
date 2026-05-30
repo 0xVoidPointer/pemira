@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ElectionCategoryType;
 use Database\Factories\ElectionCategoryFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -44,6 +45,20 @@ class ElectionCategory extends Model
             'vote_end_at' => 'datetime',
             'max_winners' => 'integer',
         ];
+    }
+
+    /**
+     * Scope categories visible to a student in the given faculty.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeForFaculty(Builder $query, string $facultyId): Builder
+    {
+        return $query->where(function (Builder $q) use ($facultyId) {
+            $q->whereNull('scope_faculty_id')
+                ->orWhere('scope_faculty_id', $facultyId);
+        });
     }
 
     /**

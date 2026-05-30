@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ElectionPeriodStatus;
 use Database\Factories\ElectionPeriodFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -48,6 +49,17 @@ class ElectionPeriod extends Model
             'vote_end_at' => 'datetime',
             'status' => ElectionPeriodStatus::class,
         ];
+    }
+
+    /**
+     * Scope to election periods currently in the voting status.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeVoting(Builder $query): Builder
+    {
+        return $query->where('status', ElectionPeriodStatus::Voting);
     }
 
     /**
