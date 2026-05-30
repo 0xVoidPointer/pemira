@@ -20,19 +20,25 @@ class StudentAuthController extends Controller
         $password = $request->string('password')->toString();
 
         $student = Student::query()
-            ->where('email', $identifier)
-            ->orWhere('nim', $identifier)
+            ->where(function ($query) use ($identifier) {
+                $query->where('email', $identifier)
+                    ->orWhere('nim', $identifier);
+            })
             ->first();
 
         if (! $student || ! Hash::check($password, $student->password)) {
             return response()->json(['error' => 'Invalid credentials'], 401);
         }
 
+        if (! $student->is_eligible) {
+            return response()->json(['error' => 'Student is not eligible to vote'], 403);
+        }
+
         $token = auth('api')->login($student);
 
-        $cookie = $this->makeAuthCookie($token);
-
-        return response()->json(['message' => 'Authenticated'])->withCookie($cookie);
+        return response()
+            ->json(['message' => 'Authenticated'])
+            ->withCookie($this->makeAuthCookie($token));
     }
 
     /**
@@ -46,7 +52,7 @@ class StudentAuthController extends Controller
             ->withValue('')
             ->withExpires(time() - 3600)
             ->withPath('/api')
-            ->withSecure(app()->environment('production'))
+            ->withSecure(app()->isProduction())
             ->withHttpOnly(true)
             ->withSameSite('None');
 
@@ -64,7 +70,7 @@ class StudentAuthController extends Controller
             ->withValue($token)
             ->withExpires(time() + ($ttlMinutes * 60))
             ->withPath('/api')
-            ->withSecure(app()->environment('production'))
+            ->withSecure(app()->isProduction())
             ->withHttpOnly()
             ->withSameSite('None');
     }
