@@ -55,14 +55,34 @@ class ElectionController extends Controller
         return response()->json($builder->get());
     }
 
-    public function activePeriodCandidates(string $categoryId): JsonResponse
+    public function activePeriodCandidates(string $type): JsonResponse
     {
         $activePeriod = $this->getActivePeriod();
 
-        $this->getCategory($categoryId, $activePeriod->id);
+        $student = $this->authenticatedStudent(required: true);
+
+        $categoryType = match (strtolower($type)) {
+            'president' => ElectionCategoryType::President,
+            'dpm' => ElectionCategoryType::Dpm,
+            'governor' => ElectionCategoryType::FacultyGovernor,
+            default => throw new NotFoundHttpException('election category not found'),
+        };
+
+        $category = ElectionCategory::query()
+            ->where('period_id', $activePeriod->id)
+            ->where('type', $categoryType)
+            ->when(
+                $categoryType === ElectionCategoryType::FacultyGovernor,
+                fn (Builder $query) => $query->forFaculty($student->faculty_id),
+            )
+            ->first();
+
+        if (! $category) {
+            throw new NotFoundHttpException('election category not found');
+        }
 
         $candidates = Candidate::with('members')
-            ->where('category_id', $categoryId)
+            ->where('category_id', $category->id)
             ->get();
 
         $nonEmptyBox = $candidates->where('is_empty_box', false);
@@ -98,17 +118,6 @@ class ElectionController extends Controller
         }
 
         return $activePeriod;
-    }
-
-    public function getCategory(string $categoryId, string $periodId): ElectionCategory
-    {
-        $electionCategory = ElectionCategory::query()->find($categoryId);
-
-        if (! $electionCategory || $electionCategory->period_id !== $periodId) {
-            throw new NotFoundHttpException('election category not found');
-        }
-
-        return $electionCategory;
     }
 
     private function authenticatedStudent(bool $required = false): ?Student

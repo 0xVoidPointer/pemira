@@ -15,6 +15,8 @@ Route::prefix('student/auth')->group(function () {
 Route::prefix('election/active-period')->group(function () {
     Route::get('/', [ElectionController::class, 'activePeriod']);
     Route::get('/categories', [ElectionController::class, 'activePeriodCategories'])->middleware('auth:api');
-    Route::get('/categories/{categoryId}/candidates', [ElectionController::class, 'activePeriodCandidates'])->middleware('auth:api');
+    Route::get('/categories/{type}/candidates', [ElectionController::class, 'activePeriodCandidates'])
+        ->whereIn('type', ['president', 'dpm', 'governor'])
+        ->middleware('auth:api');
     Route::post('/votes', [ElectionController::class, 'activePeriodCandidatesVotes'])->middleware(['auth:api', 'throttle:vote']);
 });
