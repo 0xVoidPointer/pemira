@@ -46,33 +46,43 @@ paths:
               $ref: '#/components/schemas/LoginRequestStudent'
       responses:
         '200':
-          description: Login success
+          description: Login success (JWT set via HttpOnly cookie)
+          headers:
+            Set-Cookie:
+              description: 'jwt_token=<JWT>; Path=/api; HttpOnly; SameSite=None (Secure in production)'
+              schema:
+                type: string
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LoginResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
+                $ref: '#/components/schemas/MessageResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
 
   /api/student/auth/verify:
     get:
       tags: [Auth]
-      summary: Verify student JWT
+      summary: Verify student JWT (via cookie or bearer token)
       responses:
         '200':
-          description: Token is valid
+          description: Token is valid (empty response body)
         '401':
           $ref: '#/components/responses/Unauthorized'
 
   /api/student/auth/logout:
     post:
       tags: [Auth]
-      summary: Student logout (invalidate JWT)
+      summary: Student logout (invalidate JWT and clear cookie)
       responses:
         '200':
           description: Logged out
+          headers:
+            Set-Cookie:
+              description: 'jwt_token=; expires=<past>; Path=/api; HttpOnly; SameSite=None'
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -191,6 +201,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+      description: JWT via Authorization header or HttpOnly cookie (jwt_token). The cookie is automatically read by middleware when no Authorization header is present.
 
   parameters:
     CategoryIdPath:
@@ -273,12 +284,6 @@ components:
           maxLength: 255
           description: Student email or NIM
         password:
-          type: string
-
-    LoginResponse:
-      type: object
-      properties:
-        token:
           type: string
 
     ElectionPeriod:
