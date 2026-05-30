@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,8 +24,28 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if ($this->app->environment('production')) {
+        if ($this->app->isProduction()) {
             URL::forceScheme('https');
         }
+
+        Model::preventLazyLoading(! $this->app->isProduction());
+
+        $this->configureRateLimiting();
+    }
+
+    private function configureRateLimiting(): void
+    {
+        RateLimiter::for('auth', function (Request $request) {
+            return [
+                Limit::perMinute(5)->by($request->input('identifier').'|'.$request->ip()),
+                Limit::perMinute(20)->by($request->ip()),
+            ];
+        });
+
+        RateLimiter::for('vote', function (Request $request) {
+            $key = $request->user('api')?->getAuthIdentifier() ?? $request->ip();
+
+            return Limit::perMinute(10)->by($key);
+        });
     }
 }
