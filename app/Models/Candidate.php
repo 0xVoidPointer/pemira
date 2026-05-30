@@ -22,6 +22,8 @@ class Candidate extends Model
      */
     protected $fillable = [
         'category_id',
+        'is_empty_box',
+        'is_individual',
         'number',
         'vision',
         'mission',
@@ -38,6 +40,8 @@ class Candidate extends Model
     {
         return [
             'number' => 'integer',
+            'is_empty_box' => 'boolean',
+            'is_individual' => 'boolean',
         ];
     }
 

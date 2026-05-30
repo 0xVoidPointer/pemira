@@ -94,7 +94,7 @@ class ElectionSeeder extends Seeder
     private function seedIndividualCandidates(ElectionCategory $category, $facultyPool, int $count): void
     {
         for ($i = 1; $i <= $count; $i++) {
-            $candidate = Candidate::factory()->create([
+            $candidate = Candidate::factory()->individual()->create([
                 'category_id' => $category->id,
                 'number' => $i,
             ]);
