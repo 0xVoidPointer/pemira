@@ -372,6 +372,12 @@ components:
         category_id:
           type: string
           format: uuid
+        is_empty_box:
+          type: boolean
+          description: Whether this candidate represents the "empty box" (kotak kosong) option.
+        is_individual:
+          type: boolean
+          description: Whether this candidate runs individually (single member) rather than as a pair.
         number:
           type: integer
         vision:
