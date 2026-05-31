@@ -64,7 +64,7 @@ class ElectionController extends Controller
         $categoryType = match (strtolower($type)) {
             'president' => ElectionCategoryType::President,
             'dpm' => ElectionCategoryType::Dpm,
-            'governor' => ElectionCategoryType::FacultyGovernor,
+            'faculty' => ElectionCategoryType::FacultyGovernor,
             default => throw new NotFoundHttpException('election category not found'),
         };
 
