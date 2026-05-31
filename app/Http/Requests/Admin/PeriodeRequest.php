@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\ElectionPeriod;
 use Illuminate\Foundation\Http\FormRequest;
 
 class PeriodeRequest extends FormRequest
@@ -19,13 +20,43 @@ class PeriodeRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'year' => ['required', 'integer', 'min:2020', 'max:2099'],
-            'status' => ['required', 'in:DRAFT,VOTING,DONE'],
+            'status' => ['required', 'in:DRAFT,AKTIF,DONE'],
             'theme_config' => ['nullable', 'string'],
-            'reg_start_at' => ['required', 'date'],
-            'reg_end_at' => ['required', 'date', 'after:reg_start_at'],
-            'vote_start_at' => ['required', 'date', 'after_or_equal:reg_end_at'],
-            'vote_end_at' => ['required', 'date', 'after:vote_start_at'],
+
+            // Election Schedule fields
+            'schedule.registration_start_at' => ['nullable', 'date'],
+            'schedule.registration_end_at' => ['nullable', 'date', 'after_or_equal:schedule.registration_start_at'],
+            'schedule.verification_start_at' => ['nullable', 'date'],
+            'schedule.verification_end_at' => ['nullable', 'date', 'after_or_equal:schedule.verification_start_at'],
+            'schedule.campaign_start_at' => ['nullable', 'date'],
+            'schedule.campaign_end_at' => ['nullable', 'date', 'after_or_equal:schedule.campaign_start_at'],
+            'schedule.voting_start_at' => ['nullable', 'date'],
+            'schedule.voting_end_at' => ['nullable', 'date', 'after_or_equal:schedule.voting_start_at'],
         ];
+    }
+
+    /**
+     * Custom validation: prevent multiple active periods.
+     */
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            if ($this->input('status') === 'AKTIF') {
+                $query = ElectionPeriod::where('status', 'AKTIF');
+
+                // Exclude current record when updating
+                if ($this->route('periode')) {
+                    $query->where('id', '!=', $this->route('periode')->id);
+                }
+
+                if ($query->exists()) {
+                    $validator->errors()->add(
+                        'status',
+                        'Tidak boleh ada dua periode aktif secara bersamaan.'
+                    );
+                }
+            }
+        });
     }
 
     /**
@@ -37,10 +68,14 @@ class PeriodeRequest extends FormRequest
             'name' => 'Nama Periode',
             'year' => 'Tahun',
             'status' => 'Status',
-            'reg_start_at' => 'Tanggal Mulai Registrasi',
-            'reg_end_at' => 'Tanggal Selesai Registrasi',
-            'vote_start_at' => 'Tanggal Mulai Voting',
-            'vote_end_at' => 'Tanggal Selesai Voting',
+            'schedule.registration_start_at' => 'Tgl Mulai Pendaftaran',
+            'schedule.registration_end_at' => 'Tgl Selesai Pendaftaran',
+            'schedule.verification_start_at' => 'Tgl Mulai Verifikasi',
+            'schedule.verification_end_at' => 'Tgl Selesai Verifikasi',
+            'schedule.campaign_start_at' => 'Tgl Mulai Kampanye',
+            'schedule.campaign_end_at' => 'Tgl Selesai Kampanye',
+            'schedule.voting_start_at' => 'Tgl Mulai Voting',
+            'schedule.voting_end_at' => 'Tgl Selesai Voting',
         ];
     }
 }

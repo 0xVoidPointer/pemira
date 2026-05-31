@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CalonController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DepartemenController;
 use App\Http\Controllers\Admin\FakultasController;
 use App\Http\Controllers\Admin\InformasiController;
 use App\Http\Controllers\Admin\KategoriController;
@@ -35,11 +36,16 @@ Route::middleware('admin')->group(function () {
     // Dashboard
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Master Data — Periode
+    // Master Data — Periode & Election Schedules
     Route::resource('periode', PeriodeController::class)->except(['show']);
 
-    // Master Data — Fakultas
+    // Master Data — Fakultas / Wilayah Pemilihan
     Route::resource('fakultas', FakultasController::class)->except(['show']);
+
+    // Master Data — Departemen
+    Route::resource('departemen', DepartemenController::class)
+        ->except(['show'])
+        ->parameters(['departemen' => 'departemen']);
 
     // Master Data — Kategori Pemilihan (Election Categories)
     Route::resource('kategori', KategoriController::class)->except(['show']);

@@ -11,13 +11,14 @@ use App\Models\CandidateMember;
 use App\Models\ElectionCategory;
 use App\Models\ElectionPeriod;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class CalonController extends Controller
 {
     public function index(): View
     {
-        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
+        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Aktif)->first();
 
         $calons = collect();
         if ($activePeriod) {
@@ -33,7 +34,7 @@ class CalonController extends Controller
 
     public function create(): View
     {
-        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
+        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Aktif)->first();
         $categories = $activePeriod
             ? $activePeriod->categories()->with('scopeFaculty')->get()
             : collect();
@@ -45,39 +46,37 @@ class CalonController extends Controller
     {
         $data = $request->validated();
 
-        // Handle photo upload
-        if ($request->hasFile('photo')) {
-            $data['photo_url'] = $request->file('photo')->store('candidates', 'public');
-        }
+        $candidate = DB::transaction(function () use ($data, $request) {
+            // Handle photo upload
+            $photoUrl = null;
+            if ($request->hasFile('photo')) {
+                $photoUrl = $request->file('photo')->store('candidates', 'public');
+            }
 
-        $candidate = Candidate::create([
-            'category_id' => $data['category_id'],
-            'number' => $data['number'],
-            'vision' => $data['vision'],
-            'mission' => $data['mission'],
-            'photo_url' => $data['photo_url'] ?? null,
-        ]);
-
-        // Create candidate members (Ketua & Wakil)
-        if (! empty($data['nama_ketua'])) {
-            CandidateMember::create([
-                'candidate_id' => $candidate->id,
-                'student_id' => $data['student_ketua_id'] ?? null,
-                'role' => 'KETUA',
+            $candidate = Candidate::create([
+                'category_id' => $data['category_id'],
+                'number' => $data['number'],
+                'vision' => $data['vision'],
+                'mission' => $data['mission'],
+                'photo_url' => $photoUrl,
             ]);
-        }
 
-        if (! empty($data['nama_wakil'])) {
-            CandidateMember::create([
-                'candidate_id' => $candidate->id,
-                'student_id' => $data['student_wakil_id'] ?? null,
-                'role' => 'WAKIL',
-            ]);
-        }
+            // Create candidate members
+            foreach ($data['members'] as $member) {
+                CandidateMember::create([
+                    'candidate_id' => $candidate->id,
+                    'name' => $member['name'],
+                    'nim' => $member['nim'],
+                    'role' => $member['role'],
+                ]);
+            }
+
+            return $candidate;
+        });
 
         AuditHelper::log('CREATE', 'Candidate', $candidate->id, [
             'number' => $candidate->number,
-            'nama_ketua' => $data['nama_ketua'] ?? '-',
+            'members_count' => count($data['members']),
         ]);
 
         return redirect()->route('admin.calon.index')
@@ -87,7 +86,7 @@ class CalonController extends Controller
     public function edit(Candidate $calon): View
     {
         $calon->load(['category.scopeFaculty', 'members']);
-        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
+        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Aktif)->first();
         $categories = $activePeriod
             ? $activePeriod->categories()->with('scopeFaculty')->get()
             : collect();
@@ -99,18 +98,32 @@ class CalonController extends Controller
     {
         $data = $request->validated();
 
-        // Handle photo upload
-        if ($request->hasFile('photo')) {
-            $data['photo_url'] = $request->file('photo')->store('candidates', 'public');
-        }
+        DB::transaction(function () use ($data, $request, $calon) {
+            // Handle photo upload
+            $photoUrl = $calon->photo_url;
+            if ($request->hasFile('photo')) {
+                $photoUrl = $request->file('photo')->store('candidates', 'public');
+            }
 
-        $calon->update([
-            'category_id' => $data['category_id'],
-            'number' => $data['number'],
-            'vision' => $data['vision'],
-            'mission' => $data['mission'],
-            'photo_url' => $data['photo_url'] ?? $calon->photo_url,
-        ]);
+            $calon->update([
+                'category_id' => $data['category_id'],
+                'number' => $data['number'],
+                'vision' => $data['vision'],
+                'mission' => $data['mission'],
+                'photo_url' => $photoUrl,
+            ]);
+
+            // Sync members: delete old, create new
+            $calon->members()->delete();
+            foreach ($data['members'] as $member) {
+                CandidateMember::create([
+                    'candidate_id' => $calon->id,
+                    'name' => $member['name'],
+                    'nim' => $member['nim'],
+                    'role' => $member['role'],
+                ]);
+            }
+        });
 
         AuditHelper::log('UPDATE', 'Candidate', $calon->id, ['number' => $calon->number]);
 

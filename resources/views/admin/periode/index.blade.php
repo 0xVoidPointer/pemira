@@ -7,8 +7,8 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-xl font-bold text-gray-900">Periode Pemilihan</h1>
-            <p class="text-sm text-gray-500 mt-1">Kelola periode pemilihan umum raya</p>
+            <h1 class="text-xl font-bold text-gray-900">Periode & Jadwal Pemilihan</h1>
+            <p class="text-sm text-gray-500 mt-1">Kelola periode pemilihan umum raya beserta jadwal timeline</p>
         </div>
         <a href="{{ route('admin.periode.create') }}"
            class="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-semibold rounded-xl shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transition-all duration-300">
@@ -28,7 +28,7 @@
                         <th class="text-left px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Nama Periode</th>
                         <th class="text-left px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Tahun</th>
                         <th class="text-left px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                        <th class="text-left px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Voting</th>
+                        <th class="text-left px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Jadwal Voting</th>
                         <th class="text-right px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Aksi</th>
                     </tr>
                 </thead>
@@ -41,17 +41,24 @@
                                 @php
                                     $statusColors = [
                                         'DRAFT' => 'bg-gray-100 text-gray-600',
-                                        'VOTING' => 'bg-emerald-100 text-emerald-700',
+                                        'AKTIF' => 'bg-emerald-100 text-emerald-700',
                                         'DONE' => 'bg-blue-100 text-blue-700',
                                     ];
                                 @endphp
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold {{ $statusColors[$p->status->value] ?? 'bg-gray-100 text-gray-600' }}">
+                                    @if($p->status->value === 'AKTIF')
+                                        <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5 animate-pulse"></span>
+                                    @endif
                                     {{ $p->status->value }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-gray-500 text-xs">
-                                {{ $p->vote_start_at->format('d/m/Y H:i') }}<br>
-                                {{ $p->vote_end_at->format('d/m/Y H:i') }}
+                                @if($p->schedule?->voting_start_at)
+                                    {{ $p->schedule->voting_start_at->format('d/m/Y H:i') }}<br>
+                                    {{ $p->schedule->voting_end_at?->format('d/m/Y H:i') }}
+                                @else
+                                    <span class="text-gray-400 italic">Belum diatur</span>
+                                @endif
                             </td>
                             <td class="px-6 py-4 text-right">
                                 <div class="flex items-center justify-end gap-2">

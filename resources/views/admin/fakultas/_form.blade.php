@@ -25,13 +25,6 @@
     </div>
 
     <div>
-        <label for="dean_name" class="block text-sm font-medium text-gray-700 mb-1.5">Nama Dekan</label>
-        <input type="text" id="dean_name" name="dean_name" value="{{ old('dean_name', $f?->dean_name) }}"
-               class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow"
-               placeholder="Prof. Dr. ...">
-    </div>
-
-    <div>
         <label class="block text-sm font-medium text-gray-700 mb-1.5">Status</label>
         <label class="inline-flex items-center gap-2 cursor-pointer">
             <input type="hidden" name="is_active" value="0">

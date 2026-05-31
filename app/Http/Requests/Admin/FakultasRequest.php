@@ -27,7 +27,6 @@ class FakultasRequest extends FormRequest
                 Rule::unique('faculties', 'code')->ignore($fakultasId),
             ],
             'name' => ['required', 'string', 'max:255'],
-            'dean_name' => ['nullable', 'string', 'max:255'],
             'is_active' => ['nullable', 'boolean'],
         ];
     }
@@ -40,7 +39,6 @@ class FakultasRequest extends FormRequest
         return [
             'code' => 'Kode Fakultas',
             'name' => 'Nama Fakultas',
-            'dean_name' => 'Nama Dekan',
             'is_active' => 'Status Aktif',
         ];
     }

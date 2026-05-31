@@ -23,7 +23,6 @@ class Faculty extends Model
     protected $fillable = [
         'code',
         'name',
-        'dean_name',
         'is_active',
     ];
 
@@ -48,6 +47,16 @@ class Faculty extends Model
     public function students(): HasMany
     {
         return $this->hasMany(Student::class);
+    }
+
+    /**
+     * Departments within this faculty.
+     *
+     * @return HasMany<Department, $this>
+     */
+    public function departments(): HasMany
+    {
+        return $this->hasMany(Department::class);
     }
 
     /**

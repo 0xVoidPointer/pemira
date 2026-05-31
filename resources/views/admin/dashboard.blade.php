@@ -18,7 +18,12 @@
                     </span>
                 </div>
                 <h3 class="text-2xl font-bold mb-1">{{ $activePeriod->name }}</h3>
-                <p class="text-indigo-100 text-sm">Tahun {{ $activePeriod->year }} &bull; Voting: {{ $activePeriod->vote_start_at->format('d M Y, H:i') }} — {{ $activePeriod->vote_end_at->format('d M Y, H:i') }}</p>
+                <p class="text-indigo-100 text-sm">
+                    Tahun {{ $activePeriod->year }}
+                    @if($activePeriod->schedule?->voting_start_at && $activePeriod->schedule?->voting_end_at)
+                        &bull; Voting: {{ $activePeriod->schedule->voting_start_at->format('d M Y, H:i') }} — {{ $activePeriod->schedule->voting_end_at->format('d M Y, H:i') }}
+                    @endif
+                </p>
             </div>
         </div>
     @else
@@ -31,14 +36,43 @@
                 </div>
                 <div>
                     <h3 class="text-sm font-semibold text-amber-800">Tidak Ada Periode Aktif</h3>
-                    <p class="text-xs text-amber-600">Silakan aktifkan periode pemilihan melalui menu Master Data &rarr; Periode.</p>
+                    <p class="text-xs text-amber-600">Silakan aktifkan periode pemilihan melalui menu Master Data &rarr; Periode & Jadwal.</p>
                 </div>
             </div>
         </div>
     @endif
 
+    {{-- ── Timeline Jadwal ──────────────────────────────────── --}}
+    @if($activePeriod?->schedule)
+        @php $s = $activePeriod->schedule; @endphp
+        <div class="bg-white rounded-2xl border border-gray-200/60 shadow-sm p-6">
+            <h4 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Timeline Pemilihan</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                @php
+                    $stages = [
+                        ['label' => 'Pendaftaran', 'start' => $s->registration_start_at, 'end' => $s->registration_end_at, 'color' => 'blue'],
+                        ['label' => 'Verifikasi', 'start' => $s->verification_start_at, 'end' => $s->verification_end_at, 'color' => 'amber'],
+                        ['label' => 'Kampanye', 'start' => $s->campaign_start_at, 'end' => $s->campaign_end_at, 'color' => 'purple'],
+                        ['label' => 'Pemungutan Suara', 'start' => $s->voting_start_at, 'end' => $s->voting_end_at, 'color' => 'emerald'],
+                    ];
+                @endphp
+                @foreach($stages as $stage)
+                    <div class="p-4 rounded-xl border border-{{ $stage['color'] }}-100 bg-{{ $stage['color'] }}-50/50">
+                        <p class="text-xs font-semibold text-{{ $stage['color'] }}-700 uppercase tracking-wider mb-2">{{ $stage['label'] }}</p>
+                        @if($stage['start'] && $stage['end'])
+                            <p class="text-sm font-medium text-gray-800">{{ $stage['start']->format('d M Y') }}</p>
+                            <p class="text-xs text-gray-500">s/d {{ $stage['end']->format('d M Y') }}</p>
+                        @else
+                            <p class="text-sm text-gray-400 italic">Belum diatur</p>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     {{-- ── Countdown Timer ──────────────────────────────────── --}}
-    @if($activePeriod)
+    @if($activePeriod?->schedule?->voting_start_at)
         <div class="bg-white rounded-2xl border border-gray-200/60 shadow-sm p-6">
             <h4 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Countdown Pemira</h4>
             <div id="countdown" class="flex items-center justify-center gap-4 sm:gap-6">
@@ -131,11 +165,11 @@
 @endsection
 
 @push('scripts')
-@if($activePeriod)
+@if($activePeriod?->schedule?->voting_start_at)
 <script>
     (function() {
-        const voteStart = new Date("{{ $activePeriod->vote_start_at->toIso8601String() }}").getTime();
-        const voteEnd = new Date("{{ $activePeriod->vote_end_at->toIso8601String() }}").getTime();
+        const voteStart = new Date("{{ $activePeriod->schedule->voting_start_at->toIso8601String() }}").getTime();
+        const voteEnd = new Date("{{ $activePeriod->schedule->voting_end_at->toIso8601String() }}").getTime();
 
         function updateCountdown() {
             const now = Date.now();

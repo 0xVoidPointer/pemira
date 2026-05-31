@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Enums\ElectionPeriodStatus;
 use Database\Factories\ElectionPeriodFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ElectionPeriod extends Model
 {
@@ -24,10 +26,6 @@ class ElectionPeriod extends Model
         'name',
         'year',
         'theme_config',
-        'reg_start_at',
-        'reg_end_at',
-        'vote_start_at',
-        'vote_end_at',
         'status',
         'created_by',
     ];
@@ -42,12 +40,19 @@ class ElectionPeriod extends Model
         return [
             'year' => 'integer',
             'theme_config' => 'array',
-            'reg_start_at' => 'datetime',
-            'reg_end_at' => 'datetime',
-            'vote_start_at' => 'datetime',
-            'vote_end_at' => 'datetime',
             'status' => ElectionPeriodStatus::class,
         ];
+    }
+
+    /**
+     * Scope: only active periods.
+     *
+     * @param  Builder<ElectionPeriod>  $query
+     * @return Builder<ElectionPeriod>
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('status', ElectionPeriodStatus::Aktif);
     }
 
     /**
@@ -58,6 +63,16 @@ class ElectionPeriod extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Election schedule (One-to-One).
+     *
+     * @return HasOne<ElectionSchedule, $this>
+     */
+    public function schedule(): HasOne
+    {
+        return $this->hasOne(ElectionSchedule::class, 'periode_id');
     }
 
     /**

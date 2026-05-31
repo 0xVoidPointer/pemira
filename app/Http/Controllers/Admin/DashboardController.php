@@ -17,8 +17,10 @@ class DashboardController extends Controller
      */
     public function index(): View
     {
-        // Get active period (VOTING status)
-        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
+        // Get active period (AKTIF status) with schedule
+        $activePeriod = ElectionPeriod::with('schedule')
+            ->where('status', ElectionPeriodStatus::Aktif)
+            ->first();
 
         $stats = [
             'candidates' => 0,

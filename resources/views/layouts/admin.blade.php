@@ -77,30 +77,36 @@
             <div>
                 <button onclick="toggleAccordion('masterDataMenu')"
                         class="flex items-center justify-between w-full px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all duration-200
-                               {{ request()->routeIs('admin.periode.*') || request()->routeIs('admin.fakultas.*') || request()->routeIs('admin.kategori.*') ? 'nav-active text-indigo-300' : '' }}">
+                               {{ request()->routeIs('admin.periode.*') || request()->routeIs('admin.fakultas.*') || request()->routeIs('admin.departemen.*') || request()->routeIs('admin.kategori.*') ? 'nav-active text-indigo-300' : '' }}">
                     <span class="flex items-center gap-3">
                         <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75"/>
                         </svg>
                         Master Data
                     </span>
-                    <svg id="masterDataMenuIcon" class="w-4 h-4 transform transition-transform duration-200 {{ request()->routeIs('admin.periode.*') || request()->routeIs('admin.fakultas.*') || request()->routeIs('admin.kategori.*') ? 'rotate-180' : '' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg id="masterDataMenuIcon" class="w-4 h-4 transform transition-transform duration-200 {{ request()->routeIs('admin.periode.*') || request()->routeIs('admin.fakultas.*') || request()->routeIs('admin.departemen.*') || request()->routeIs('admin.kategori.*') ? 'rotate-180' : '' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
-                <div id="masterDataMenu" class="accordion-content {{ request()->routeIs('admin.periode.*') || request()->routeIs('admin.fakultas.*') || request()->routeIs('admin.kategori.*') ? 'open' : '' }}">
+                <div id="masterDataMenu" class="accordion-content {{ request()->routeIs('admin.periode.*') || request()->routeIs('admin.fakultas.*') || request()->routeIs('admin.departemen.*') || request()->routeIs('admin.kategori.*') ? 'open' : '' }}">
                     <div class="ml-4 pl-4 border-l border-slate-700 mt-1 space-y-1">
                         <a href="{{ route('admin.periode.index') }}"
                            class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200
                                   {{ request()->routeIs('admin.periode.*') ? 'text-indigo-300 bg-indigo-500/10' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">
                             <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.periode.*') ? 'bg-indigo-400' : 'bg-slate-600' }}"></span>
-                            Periode
+                            Periode & Jadwal
                         </a>
                         <a href="{{ route('admin.fakultas.index') }}"
                            class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200
                                   {{ request()->routeIs('admin.fakultas.*') ? 'text-indigo-300 bg-indigo-500/10' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">
                             <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.fakultas.*') ? 'bg-indigo-400' : 'bg-slate-600' }}"></span>
                             Wilayah / Fakultas
+                        </a>
+                        <a href="{{ route('admin.departemen.index') }}"
+                           class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200
+                                  {{ request()->routeIs('admin.departemen.*') ? 'text-indigo-300 bg-indigo-500/10' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">
+                            <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.departemen.*') ? 'bg-indigo-400' : 'bg-slate-600' }}"></span>
+                            Departemen
                         </a>
                         <a href="{{ route('admin.kategori.index') }}"
                            class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200
@@ -114,7 +120,7 @@
 
             <!-- Divider -->
             <div class="pt-3 pb-1 px-3">
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pemilihan</p>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pemilihan Aktif</p>
             </div>
 
             <!-- Calon / Paslon -->
