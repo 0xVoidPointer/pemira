@@ -10,7 +10,6 @@
     "devDependencies": {
         "@tailwindcss/forms": "^0.5.11",
         "@tailwindcss/vite": "^4.3.0",
-        "@tanstack/router-plugin": "^1.168.11",
         "@vitejs/plugin-react": "^6.0.2",
         "concurrently": "^9.0.1",
         "laravel-vite-plugin": "^3.1",

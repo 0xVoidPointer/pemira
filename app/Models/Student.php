@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\UserRole;
 use Database\Factories\StudentFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -74,6 +75,17 @@ class Student extends Authenticatable implements JWTSubject
         return [
             'role' => UserRole::Mahasiswa->value,
         ];
+    }
+
+    /**
+     * Scope to students who are currently eligible to vote.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeEligible(Builder $query): Builder
+    {
+        return $query->where('is_eligible', true);
     }
 
     /**

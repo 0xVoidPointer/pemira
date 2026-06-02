@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use Database\Factories\ElectionScheduleFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ElectionSchedule extends Model
 {
+    /** @use HasFactory<ElectionScheduleFactory> */
+    use HasFactory, HasUuids;
     use HasUuids;
 
     protected $table = 'election_schedules';
@@ -18,15 +22,10 @@ class ElectionSchedule extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'periode_id',
-        'registration_start_at',
-        'registration_end_at',
-        'verification_start_at',
-        'verification_end_at',
-        'campaign_start_at',
-        'campaign_end_at',
-        'voting_start_at',
-        'voting_end_at',
+        'period_id',
+        'scope_faculty_id',
+        'vote_start_at',
+        'vote_end_at',
     ];
 
     /**
@@ -37,14 +36,10 @@ class ElectionSchedule extends Model
     protected function casts(): array
     {
         return [
-            'registration_start_at' => 'datetime',
-            'registration_end_at' => 'datetime',
-            'verification_start_at' => 'datetime',
-            'verification_end_at' => 'datetime',
-            'campaign_start_at' => 'datetime',
-            'campaign_end_at' => 'datetime',
-            'voting_start_at' => 'datetime',
-            'voting_end_at' => 'datetime',
+            'vote_start_at' => 'datetime',
+            'vote_end_at' => 'datetime',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
         ];
     }
 
@@ -53,8 +48,16 @@ class ElectionSchedule extends Model
      *
      * @return BelongsTo<ElectionPeriod, $this>
      */
-    public function periode(): BelongsTo
+    public function period(): BelongsTo
     {
-        return $this->belongsTo(ElectionPeriod::class, 'periode_id');
+        return $this->belongsTo(ElectionPeriod::class, 'period_id');
+    }
+
+    /**
+     * @return BelongsTo<Faculty, $this>
+     */
+    public function scopeFaculty(): BelongsTo
+    {
+        return $this->belongsTo(Faculty::class, 'scope_faculty_id');
     }
 }

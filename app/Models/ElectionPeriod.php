@@ -56,6 +56,17 @@ class ElectionPeriod extends Model
     }
 
     /**
+     * Scope to election periods currently in the voting status.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeVoting(Builder $query): Builder
+    {
+        return $query->where('status', ElectionPeriodStatus::Voting);
+    }
+
+    /**
      * Admin who created this period.
      *
      * @return BelongsTo<User, $this>

@@ -40,7 +40,7 @@ return [
 
     'guards' => [
         'web' => [
-            'driver' => 'jwt',
+            'driver' => 'session',
             'provider' => 'users',
         ],
 
@@ -49,7 +49,7 @@ return [
             'provider' => 'users',
         ],
 
-        'student' => [
+        'api' => [
             'driver' => 'jwt',
             'provider' => 'students',
         ],
