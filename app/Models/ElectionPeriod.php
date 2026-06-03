@@ -83,7 +83,7 @@ class ElectionPeriod extends Model
      */
     public function schedule(): HasOne
     {
-        return $this->hasOne(ElectionSchedule::class, 'periode_id');
+        return $this->hasOne(ElectionSchedule::class, 'period_id');
     }
 
     /**

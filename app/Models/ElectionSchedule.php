@@ -23,7 +23,6 @@ class ElectionSchedule extends Model
      */
     protected $fillable = [
         'period_id',
-        'scope_faculty_id',
         'vote_start_at',
         'vote_end_at',
     ];

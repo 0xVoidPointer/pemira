@@ -77,7 +77,7 @@ class PeriodeController extends Controller
             // Update or create election schedule
             if (! empty($data['schedule'])) {
                 $periode->schedule()->updateOrCreate(
-                    ['periode_id' => $periode->id],
+                    ['period_id' => $periode->id],
                     $data['schedule']
                 );
             }
