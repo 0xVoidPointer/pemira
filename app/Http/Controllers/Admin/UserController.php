@@ -7,13 +7,18 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UserRequest;
 use App\Enums\UserRole;
 use App\Models\User;
+use Illuminate\Foundation\Auth\Access\Authorizable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class UserController extends Controller
 {
+    use Authorizable;
+
     public function index(): View
     {
+        $this->authorize('viewAny', User::class);
+
         $users = User::whereIn('role', [UserRole::Admin, UserRole::SuperAdmin])
             ->orderByDesc('created_at')
             ->paginate(10);
@@ -23,6 +28,8 @@ class UserController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', User::class);
+
         return view('admin.users.create');
     }
 
@@ -40,6 +47,8 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
+        $this->authorize('update', $user);
+
         return view('admin.users.edit', compact('user'));
     }
 
@@ -62,11 +71,7 @@ class UserController extends Controller
 
     public function destroy(User $user): RedirectResponse
     {
-        // Prevent deleting self
-        if ($user->id === auth('admin')->id()) {
-            return redirect()->route('admin.users.index')
-                ->with('error', 'Tidak dapat menghapus akun sendiri.');
-        }
+        $this->authorize('delete', $user);
 
         AuditHelper::log('DELETE', 'User', $user->id, ['name' => $user->name]);
 

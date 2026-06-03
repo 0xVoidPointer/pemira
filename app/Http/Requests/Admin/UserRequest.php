@@ -9,7 +9,19 @@ class UserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        $user = $this->user('admin');
+
+        if (!$user) {
+            return false;
+        }
+
+        // Check policy based on route action
+        return match ($this->route()->getActionMethod()) {
+            'store' => $user->can('create', \App\Models\User::class),
+            'update' => $user->can('update', $this->route('user')),
+            'destroy' => $user->can('delete', $this->route('user')),
+            default => true,
+        };
     }
 
     /**
@@ -19,6 +31,13 @@ class UserRequest extends FormRequest
     {
         $userId = $this->route('user')?->id;
         $isUpdate = $this->isMethod('PUT') || $this->isMethod('PATCH');
+        $currentUser = $this->user('admin');
+
+        // Determine allowed roles based on current user's role
+        $allowedRoles = [];
+        if ($currentUser && $currentUser->role === \App\Enums\UserRole::SuperAdmin) {
+            $allowedRoles = ['ADMIN', 'SUPER_ADMIN'];
+        }
 
         return [
             'name' => ['required', 'string', 'max:255'],
@@ -33,7 +52,7 @@ class UserRequest extends FormRequest
                 'string',
                 'min:8',
             ],
-            'role' => ['required', 'in:ADMIN,SUPER_ADMIN'],
+            'role' => ['required', Rule::in($allowedRoles)],
         ];
     }
 
