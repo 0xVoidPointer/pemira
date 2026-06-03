@@ -19,7 +19,7 @@ class DashboardController extends Controller
     {
         // Get active period (AKTIF status) with schedule
         $activePeriod = ElectionPeriod::with('schedule')
-            ->where('status', ElectionPeriodStatus::Aktif)
+            ->where('status', ElectionPeriodStatus::Voting)
             ->first();
 
         $stats = [

@@ -25,7 +25,7 @@ class ElectionSeeder extends Seeder
         $period = ElectionPeriod::factory()->create([
             'name' => 'Pemira 2026',
             'year' => 2026,
-            'status' => ElectionPeriodStatus::Aktif,
+            'status' => ElectionPeriodStatus::Voting,
             'created_by' => $admin?->id,
         ]);
 

@@ -18,7 +18,7 @@ class CalonController extends Controller
 {
     public function index(): View
     {
-        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Aktif)->first();
+        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
 
         $calons = collect();
         if ($activePeriod) {
@@ -34,7 +34,7 @@ class CalonController extends Controller
 
     public function create(): View
     {
-        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Aktif)->first();
+        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
         $categories = $activePeriod
             ? $activePeriod->categories()->with('scopeFaculty')->get()
             : collect();
@@ -86,7 +86,7 @@ class CalonController extends Controller
     public function edit(Candidate $calon): View
     {
         $calon->load(['category.scopeFaculty', 'members']);
-        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Aktif)->first();
+        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
         $categories = $activePeriod
             ? $activePeriod->categories()->with('scopeFaculty')->get()
             : collect();

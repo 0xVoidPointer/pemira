@@ -5,6 +5,6 @@ namespace App\Enums;
 enum ElectionPeriodStatus: string
 {
     case Draft = 'DRAFT';
-    case Aktif = 'AKTIF';
+    case Voting = 'VOTING';
     case Done = 'DONE';
 }

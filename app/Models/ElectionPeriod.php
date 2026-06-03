@@ -52,7 +52,7 @@ class ElectionPeriod extends Model
      */
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('status', ElectionPeriodStatus::Aktif);
+        return $query->where('status', ElectionPeriodStatus::Voting);
     }
 
     /**

@@ -35,7 +35,7 @@ class ElectionPeriodFactory extends Factory
 
     public function aktif(): static
     {
-        return $this->state(fn () => ['status' => ElectionPeriodStatus::Aktif]);
+        return $this->state(fn () => ['status' => ElectionPeriodStatus::Voting]);
     }
 
     public function done(): static
