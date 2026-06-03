@@ -20,18 +20,12 @@ class PeriodeRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'year' => ['required', 'integer', 'min:2020', 'max:2099'],
-            'status' => ['required', 'in:DRAFT,AKTIF,DONE'],
+            'status' => ['required', 'in:DRAFT,VOTING,DONE'],
             'theme_config' => ['nullable', 'string'],
 
             // Election Schedule fields
-            'schedule.registration_start_at' => ['nullable', 'date'],
-            'schedule.registration_end_at' => ['nullable', 'date', 'after_or_equal:schedule.registration_start_at'],
-            'schedule.verification_start_at' => ['nullable', 'date'],
-            'schedule.verification_end_at' => ['nullable', 'date', 'after_or_equal:schedule.verification_start_at'],
-            'schedule.campaign_start_at' => ['nullable', 'date'],
-            'schedule.campaign_end_at' => ['nullable', 'date', 'after_or_equal:schedule.campaign_start_at'],
-            'schedule.voting_start_at' => ['nullable', 'date'],
-            'schedule.voting_end_at' => ['nullable', 'date', 'after_or_equal:schedule.voting_start_at'],
+            'schedule.vote_start_at' => ['nullable', 'date'],
+            'schedule.vote_end_at' => ['nullable', 'date', 'after_or_equal:schedule.vote_start_at'],
         ];
     }
 
@@ -41,8 +35,8 @@ class PeriodeRequest extends FormRequest
     public function withValidator($validator): void
     {
         $validator->after(function ($validator) {
-            if ($this->input('status') === 'AKTIF') {
-                $query = ElectionPeriod::where('status', 'AKTIF');
+            if ($this->input('status') === 'VOTING') {
+                $query = ElectionPeriod::where('status', 'VOTING');
 
                 // Exclude current record when updating
                 if ($this->route('periode')) {
@@ -68,14 +62,8 @@ class PeriodeRequest extends FormRequest
             'name' => 'Nama Periode',
             'year' => 'Tahun',
             'status' => 'Status',
-            'schedule.registration_start_at' => 'Tgl Mulai Pendaftaran',
-            'schedule.registration_end_at' => 'Tgl Selesai Pendaftaran',
-            'schedule.verification_start_at' => 'Tgl Mulai Verifikasi',
-            'schedule.verification_end_at' => 'Tgl Selesai Verifikasi',
-            'schedule.campaign_start_at' => 'Tgl Mulai Kampanye',
-            'schedule.campaign_end_at' => 'Tgl Selesai Kampanye',
-            'schedule.voting_start_at' => 'Tgl Mulai Voting',
-            'schedule.voting_end_at' => 'Tgl Selesai Voting',
+            'schedule.vote_start_at' => 'Tgl Mulai Voting',
+            'schedule.vote_end_at' => 'Tgl Selesai Voting',
         ];
     }
 }
