@@ -1,5 +1,8 @@
-{{-- Shared form partial for Create/Edit Periode + Election Schedule --}}
-@php $p = $periode ?? null; $s = $p?->schedule; @endphp
+{{-- Shared form partial for Create/Edit Periode + Election Schedules --}}
+@php
+    $p = $periode ?? null;
+    $existingSchedules = collect($p?->schedules ?? [])->keyBy('scope_faculty_id');
+@endphp
 
 {{-- Validation Errors --}}
 @if($errors->any())
@@ -37,7 +40,7 @@
             <select id="status" name="status" required
                     class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow bg-white">
                 <option value="DRAFT" {{ old('status', $p?->status?->value) === 'DRAFT' ? 'selected' : '' }}>Draft</option>
-                <option value="AKTIF" {{ old('status', $p?->status?->value) === 'AKTIF' ? 'selected' : '' }}>Aktif</option>
+                <option value="VOTING" {{ old('status', $p?->status?->value) === 'VOTING' ? 'selected' : '' }}>Aktif</option>
                 <option value="DONE" {{ old('status', $p?->status?->value) === 'DONE' ? 'selected' : '' }}>Selesai</option>
             </select>
             <p class="text-xs text-gray-400 mt-1">⚠️ Hanya satu periode yang boleh berstatus "Aktif"</p>
@@ -45,30 +48,51 @@
     </div>
 </div>
 
-{{-- Section: Jadwal Pemilihan (Election Schedule) --}}
+{{-- Section: Jadwal Voting per Fakultas --}}
 <div>
-    <h3 class="text-sm font-semibold text-gray-800 uppercase tracking-wider mb-4 flex items-center gap-2">
+    <h3 class="text-sm font-semibold text-gray-800 uppercase tracking-wider mb-1 flex items-center gap-2">
         <span class="w-1.5 h-5 bg-purple-500 rounded-full"></span>
-        Jadwal Pemilihan
+        Jadwal Voting per Fakultas
     </h3>
-    <div class="space-y-5">
-        {{-- Pemungutan Suara --}}
-        <div class="p-4 bg-emerald-50/50 border border-emerald-100 rounded-xl">
-            <p class="text-xs font-semibold text-emerald-700 uppercase tracking-wider mb-3">🗳️ Pemungutan Suara</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label for="vote_start" class="block text-sm font-medium text-gray-700 mb-1.5">Mulai</label>
-                    <input type="datetime-local" id="vote_start" name="schedule[vote_start_at]"
-                           value="{{ old('schedule.vote_start_at', $s?->vote_start_at?->format('Y-m-d\TH:i')) }}"
-                           class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow">
-                </div>
-                <div>
-                    <label for="vote_end" class="block text-sm font-medium text-gray-700 mb-1.5">Selesai</label>
-                    <input type="datetime-local" id="vote_end" name="schedule[vote_end_at]"
-                           value="{{ old('schedule.vote_end_at', $s?->vote_end_at?->format('Y-m-d\TH:i')) }}"
-                           class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow">
-                </div>
-            </div>
+    <p class="text-xs text-gray-400 mb-4">Semua fakultas aktif harus diisi sebelum periode dapat diaktifkan.</p>
+
+    @if($faculties->isEmpty())
+        <p class="text-sm text-gray-400 italic">Belum ada fakultas aktif.</p>
+    @else
+        <div class="overflow-x-auto rounded-xl border border-gray-200">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-gray-50 border-b border-gray-200">
+                        <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-1/3">Fakultas</th>
+                        <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Mulai Voting</th>
+                        <th class="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Selesai Voting</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @foreach($faculties as $faculty)
+                        @php
+                            $sched = $existingSchedules->get($faculty->id);
+                            $oldStart = old("schedules.{$faculty->id}.vote_start_at", $sched?->vote_start_at?->format('Y-m-d\TH:i'));
+                            $oldEnd   = old("schedules.{$faculty->id}.vote_end_at",   $sched?->vote_end_at?->format('Y-m-d\TH:i'));
+                        @endphp
+                        <tr class="hover:bg-gray-50/50">
+                            <td class="px-4 py-3 font-medium text-gray-800">{{ $faculty->name }}</td>
+                            <td class="px-4 py-3">
+                                <input type="datetime-local"
+                                       name="schedules[{{ $faculty->id }}][vote_start_at]"
+                                       value="{{ $oldStart }}"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow">
+                            </td>
+                            <td class="px-4 py-3">
+                                <input type="datetime-local"
+                                       name="schedules[{{ $faculty->id }}][vote_end_at]"
+                                       value="{{ $oldEnd }}"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow">
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
         </div>
-    </div>
+    @endif
 </div>

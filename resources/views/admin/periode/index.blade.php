@@ -41,21 +41,20 @@
                                 @php
                                     $statusColors = [
                                         'DRAFT' => 'bg-gray-100 text-gray-600',
-                                        'AKTIF' => 'bg-emerald-100 text-emerald-700',
+                                        'VOTING' => 'bg-emerald-100 text-emerald-700',
                                         'DONE' => 'bg-blue-100 text-blue-700',
                                     ];
                                 @endphp
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold {{ $statusColors[$p->status->value] ?? 'bg-gray-100 text-gray-600' }}">
-                                    @if($p->status->value === 'AKTIF')
+                                    @if($p->status->value === 'VOTING')
                                         <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5 animate-pulse"></span>
                                     @endif
                                     {{ $p->status->value }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-gray-500 text-xs">
-                                @if($p->schedule?->voting_start_at)
-                                    {{ $p->schedule->voting_start_at->format('d/m/Y H:i') }}<br>
-                                    {{ $p->schedule->voting_end_at?->format('d/m/Y H:i') }}
+                                @if($p->schedules->isNotEmpty())
+                                    {{ $p->schedules->count() }} fakultas dijadwalkan
                                 @else
                                     <span class="text-gray-400 italic">Belum diatur</span>
                                 @endif
