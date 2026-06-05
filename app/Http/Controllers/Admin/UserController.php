@@ -6,6 +6,7 @@ use App\Helpers\AuditHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UserRequest;
 use App\Enums\UserRole;
+use App\Models\ElectionPeriod;
 use App\Models\User;
 use Illuminate\Foundation\Auth\Access\Authorizable;
 use Illuminate\Http\RedirectResponse;
@@ -72,6 +73,11 @@ class UserController extends Controller
     public function destroy(User $user): RedirectResponse
     {
         $this->authorize('delete', $user);
+
+        if (ElectionPeriod::where('created_by', $user->id)->exists()) {
+            return redirect()->route('admin.users.index')
+                ->with('error', 'Admin tidak dapat dihapus karena memiliki data periode pemilihan.');
+        }
 
         AuditHelper::log('DELETE', 'User', $user->id, ['name' => $user->name]);
 
