@@ -12,7 +12,6 @@ class ElectionSchedule extends Model
 {
     /** @use HasFactory<ElectionScheduleFactory> */
     use HasFactory, HasUuids;
-    use HasUuids;
 
     protected $table = 'election_schedules';
 
@@ -23,6 +22,7 @@ class ElectionSchedule extends Model
      */
     protected $fillable = [
         'period_id',
+        'scope_faculty_id',
         'vote_start_at',
         'vote_end_at',
     ];
@@ -53,9 +53,11 @@ class ElectionSchedule extends Model
     }
 
     /**
+     * Faculty this schedule applies to.
+     *
      * @return BelongsTo<Faculty, $this>
      */
-    public function scopeFaculty(): BelongsTo
+    public function faculty(): BelongsTo
     {
         return $this->belongsTo(Faculty::class, 'scope_faculty_id');
     }
