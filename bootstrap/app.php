@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ReadJwtFromCookie;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;

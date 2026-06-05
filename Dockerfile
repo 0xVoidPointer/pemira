@@ -1,3 +1,10 @@
+FROM oven/bun:latest AS assets
+WORKDIR /app
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+COPY . .
+RUN bun run build
+
 FROM dunglas/frankenphp:latest as app
 
 RUN install-php-extensions \
@@ -14,6 +21,7 @@ COPY production.ini /usr/local/etc/php/conf.d/99-custom.ini
 WORKDIR /app
 
 COPY . .
+COPY --from=assets /app/public/build ./public/build
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
