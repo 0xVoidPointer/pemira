@@ -2,34 +2,62 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ElectionCategoryType;
+use App\Enums\ElectionPeriodStatus;
 use App\Helpers\AuditHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CalonRequest;
-use App\Enums\ElectionPeriodStatus;
 use App\Models\Candidate;
 use App\Models\CandidateMember;
 use App\Models\ElectionCategory;
 use App\Models\ElectionPeriod;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class CalonController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
 
+        $categories = collect();
         $calons = collect();
+        $activeCategory = null;
+
         if ($activePeriod) {
-            $categoryIds = $activePeriod->categories()->pluck('id');
-            $calons = Candidate::with(['category.scopeFaculty', 'members'])
-                ->whereIn('category_id', $categoryIds)
-                ->orderBy('number')
-                ->paginate(10);
+            $categories = $activePeriod->categories()
+                ->with('scopeFaculty')
+                ->get()
+                ->sortBy(function (ElectionCategory $category) {
+                    $typeOrder = match ($category->type) {
+                        ElectionCategoryType::President => 0,
+                        ElectionCategoryType::Dpm => 1,
+                        ElectionCategoryType::FacultyGovernor => 2,
+                    };
+
+                    $facultyName = $category->scopeFaculty?->name ?? '';
+
+                    return $typeOrder.'_'.$facultyName;
+                })
+                ->values();
+
+            $activeCategory = $request->has('category')
+                ? $categories->firstWhere('id', $request->query('category'))
+                : $categories->first();
+
+            if ($activeCategory) {
+                $calons = Candidate::with(['category.scopeFaculty', 'members'])
+                    ->where('category_id', $activeCategory->id)
+                    ->where('is_empty_box', false)
+                    ->orderBy('number')
+                    ->paginate(10)
+                    ->appends(['category' => $activeCategory->id]);
+            }
         }
 
-        return view('admin.calon.index', compact('calons', 'activePeriod'));
+        return view('admin.calon.index', compact('calons', 'activePeriod', 'categories', 'activeCategory'));
     }
 
     public function create(): View
