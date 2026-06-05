@@ -28,7 +28,6 @@ class CandidateFactory extends Factory
                 '4. '.fake()->sentence(),
             ]),
             'photo_url' => fake()->imageUrl(640, 480, 'people'),
-            'video_url' => 'https://www.youtube.com/watch?v='.fake()->regexify('[A-Za-z0-9_-]{11}'),
         ];
     }
 

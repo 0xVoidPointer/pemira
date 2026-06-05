@@ -419,9 +419,14 @@ components:
         photo_url:
           type: string
           nullable: true
-        video_url:
+        photo_url_portrait:
           type: string
           nullable: true
+          description: Portrait photo (9:16 aspect ratio).
+        photo_url_landscape:
+          type: string
+          nullable: true
+          description: Landscape photo (16:9 aspect ratio).
         created_at:
           type: string
           format: date-time
