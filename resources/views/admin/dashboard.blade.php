@@ -7,14 +7,14 @@
 
     {{-- ── Periode Aktif Alert ──────────────────────────────── --}}
     @if($activePeriod)
-        <div class="relative overflow-hidden bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 rounded-2xl p-6 text-white shadow-xl shadow-indigo-500/10">
+        <div class="relative overflow-hidden bg-linear-to-r from-indigo-600 via-purple-600 to-indigo-700 rounded-2xl p-6 text-white shadow-xl shadow-indigo-500/10">
             <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
             <div class="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2"></div>
             <div class="relative">
                 <div class="flex items-center gap-2 mb-2">
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-semibold">
                         <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
-                        PERIODE AKTIF
+                        PERIODE VOTING
                     </span>
                 </div>
                 <h3 class="text-2xl font-bold mb-1">{{ $activePeriod->name }}</h3>

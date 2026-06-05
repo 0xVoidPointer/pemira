@@ -100,7 +100,7 @@
                            class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200
                                   {{ request()->routeIs('admin.fakultas.*') ? 'text-indigo-300 bg-indigo-500/10' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">
                             <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.fakultas.*') ? 'bg-indigo-400' : 'bg-slate-600' }}"></span>
-                            Wilayah / Fakultas
+                            Fakultas
                         </a>
                         <a href="{{ route('admin.departemen.index') }}"
                            class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200
