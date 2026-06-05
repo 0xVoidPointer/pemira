@@ -45,17 +45,6 @@ class ElectionPeriod extends Model
     }
 
     /**
-     * Scope: only active periods.
-     *
-     * @param  Builder<ElectionPeriod>  $query
-     * @return Builder<ElectionPeriod>
-     */
-    public function scopeActive(Builder $query): Builder
-    {
-        return $query->where('status', ElectionPeriodStatus::Voting);
-    }
-
-    /**
      * Scope to election periods currently in the voting status.
      *
      * @param  Builder<self>  $query

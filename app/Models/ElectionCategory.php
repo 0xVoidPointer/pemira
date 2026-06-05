@@ -27,8 +27,6 @@ class ElectionCategory extends Model
         'type',
         'title',
         'description',
-        'vote_start_at',
-        'vote_end_at',
         'max_winners',
     ];
 
@@ -41,8 +39,6 @@ class ElectionCategory extends Model
     {
         return [
             'type' => ElectionCategoryType::class,
-            'vote_start_at' => 'datetime',
-            'vote_end_at' => 'datetime',
             'max_winners' => 'integer',
         ];
     }

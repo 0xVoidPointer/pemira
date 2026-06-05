@@ -109,6 +109,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /api/election/active-period/schedule:
+    get:
+      tags: [Election (Active)]
+      summary: Get voting schedule for the authenticated student's faculty
+      description: Returns the voting time window for the student's faculty within the active election period.
+      responses:
+        '200':
+          description: Voting schedule for the student's faculty
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ElectionSchedule'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: No schedule found for the student's faculty
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: No active election period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
   /api/election/active-period/categories:
     get:
       tags: [Election (Active)]
@@ -301,18 +328,6 @@ components:
           type: object
           additionalProperties: true
           nullable: true
-        reg_start_at:
-          type: string
-          format: date-time
-        reg_end_at:
-          type: string
-          format: date-time
-        vote_start_at:
-          type: string
-          format: date-time
-        vote_end_at:
-          type: string
-          format: date-time
         status:
           $ref: '#/components/schemas/PeriodStatus'
         created_by:
@@ -346,16 +361,33 @@ components:
         description:
           type: string
           nullable: true
+        max_winners:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ElectionSchedule:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        period_id:
+          type: string
+          format: uuid
+        scope_faculty_id:
+          type: string
+          format: uuid
         vote_start_at:
           type: string
           format: date-time
-          nullable: true
         vote_end_at:
           type: string
           format: date-time
-          nullable: true
-        max_winners:
-          type: integer
         created_at:
           type: string
           format: date-time
