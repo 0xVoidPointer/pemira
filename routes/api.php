@@ -17,7 +17,6 @@ Route::prefix('election/active-period')->group(function () {
     Route::get('/schedule', [ElectionController::class, 'activePeriodSchedule'])->middleware('auth:api');
     Route::get('/categories', [ElectionController::class, 'activePeriodCategories'])->middleware('auth:api');
     Route::get('/categories/{type}/candidates', [ElectionController::class, 'activePeriodCandidates'])
-        ->whereIn('type', ['president', 'dpm', 'faculty'])
         ->middleware('auth:api');
     Route::post('/votes', [ElectionController::class, 'activePeriodCandidatesVotes'])->middleware(['auth:api', 'throttle:vote']);
 });

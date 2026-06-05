@@ -58,6 +58,9 @@ class ElectionController extends Controller
 
     public function activePeriodCandidates(string $type): JsonResponse
     {
+        if (ElectionCategoryType::fromRoutes($type) === null)
+            throw new NotFoundHttpException('election category not found');
+
         $activePeriod = $this->getActivePeriod();
 
         $student = $this->authenticatedStudent(required: true);
