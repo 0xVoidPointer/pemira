@@ -26,11 +26,19 @@ class ElectionSeeder extends Seeder
             'name' => 'Pemira 2026',
             'year' => 2026,
             'status' => ElectionPeriodStatus::Voting,
-            'reg_start_at' => now()->subDays(30),
-            'reg_end_at' => now()->subDays(10),
-            'vote_start_at' => now()->subDay(),
-            'vote_end_at' => now()->addDays(2),
             'created_by' => $admin?->id,
+        ]);
+
+        // Create election schedule for this period
+        $period->schedule()->create([
+            'registration_start_at' => now()->subDays(30),
+            'registration_end_at' => now()->subDays(20),
+            'verification_start_at' => now()->subDays(19),
+            'verification_end_at' => now()->subDays(12),
+            'campaign_start_at' => now()->subDays(11),
+            'campaign_end_at' => now()->subDays(2),
+            'voting_start_at' => now()->subDay(),
+            'voting_end_at' => now()->addDays(2),
         ]);
 
         $presidentCategory = ElectionCategory::factory()

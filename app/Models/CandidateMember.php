@@ -22,6 +22,8 @@ class CandidateMember extends Model
     protected $fillable = [
         'candidate_id',
         'student_id',
+        'name',
+        'nim',
         'role',
     ];
 

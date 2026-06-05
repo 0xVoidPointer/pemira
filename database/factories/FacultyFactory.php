@@ -29,7 +29,6 @@ class FacultyFactory extends Factory
                 'Psikologi',
                 'Sastra',
             ]),
-            'dean_name' => 'Prof. Dr. '.fake('id_ID')->name(),
             'is_active' => true,
         ];
     }

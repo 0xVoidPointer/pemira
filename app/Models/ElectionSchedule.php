@@ -13,7 +13,11 @@ class ElectionSchedule extends Model
     /** @use HasFactory<ElectionScheduleFactory> */
     use HasFactory, HasUuids;
 
+    protected $table = 'election_schedules';
+
     /**
+     * The attributes that are mass assignable.
+     *
      * @var list<string>
      */
     protected $fillable = [
@@ -24,6 +28,8 @@ class ElectionSchedule extends Model
     ];
 
     /**
+     * Get the attributes that should be cast.
+     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -37,6 +43,8 @@ class ElectionSchedule extends Model
     }
 
     /**
+     * Election period this schedule belongs to.
+     *
      * @return BelongsTo<ElectionPeriod, $this>
      */
     public function period(): BelongsTo
@@ -45,9 +53,11 @@ class ElectionSchedule extends Model
     }
 
     /**
+     * Faculty this schedule applies to.
+     *
      * @return BelongsTo<Faculty, $this>
      */
-    public function scopeFaculty(): BelongsTo
+    public function faculty(): BelongsTo
     {
         return $this->belongsTo(Faculty::class, 'scope_faculty_id');
     }
