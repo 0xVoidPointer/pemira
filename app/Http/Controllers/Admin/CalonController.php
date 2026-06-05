@@ -15,9 +15,25 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CalonController extends Controller
 {
+    private function ensureBelongsToActivePeriod(Candidate $calon): void
+    {
+        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
+
+        if (! $activePeriod || $calon->category->period_id !== $activePeriod->id) {
+            throw new NotFoundHttpException;
+        }
+    }
+
+    private function ensureNoVotesCast(Candidate $calon): void
+    {
+        if ($calon->tally && $calon->tally->vote_count > 0) {
+            abort(403, 'Tidak dapat mengubah calon yang sudah memiliki suara.');
+        }
+    }
     public function index(Request $request): View
     {
         $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
@@ -74,6 +90,13 @@ class CalonController extends Controller
     {
         $data = $request->validated();
 
+        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
+        $category = ElectionCategory::findOrFail($data['category_id']);
+
+        if (! $activePeriod || $category->period_id !== $activePeriod->id) {
+            abort(403, 'Kategori tidak termasuk dalam periode aktif.');
+        }
+
         $candidate = DB::transaction(function () use ($data, $request) {
             // Handle photo upload
             $photoUrl = null;
@@ -113,7 +136,10 @@ class CalonController extends Controller
 
     public function edit(Candidate $calon): View
     {
-        $calon->load(['category.scopeFaculty', 'members']);
+        $calon->load(['category.scopeFaculty', 'members', 'tally']);
+        $this->ensureBelongsToActivePeriod($calon);
+        $this->ensureNoVotesCast($calon);
+
         $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
         $categories = $activePeriod
             ? $activePeriod->categories()->with('scopeFaculty')->get()
@@ -124,7 +150,18 @@ class CalonController extends Controller
 
     public function update(CalonRequest $request, Candidate $calon): RedirectResponse
     {
+        $calon->load(['category', 'tally']);
+        $this->ensureBelongsToActivePeriod($calon);
+        $this->ensureNoVotesCast($calon);
+
         $data = $request->validated();
+
+        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
+        $category = ElectionCategory::findOrFail($data['category_id']);
+
+        if (! $activePeriod || $category->period_id !== $activePeriod->id) {
+            abort(403, 'Kategori tidak termasuk dalam periode aktif.');
+        }
 
         DB::transaction(function () use ($data, $request, $calon) {
             // Handle photo upload
@@ -161,6 +198,10 @@ class CalonController extends Controller
 
     public function destroy(Candidate $calon): RedirectResponse
     {
+        $calon->load(['category', 'tally']);
+        $this->ensureBelongsToActivePeriod($calon);
+        $this->ensureNoVotesCast($calon);
+
         AuditHelper::log('DELETE', 'Candidate', $calon->id, ['number' => $calon->number]);
 
         $calon->delete();

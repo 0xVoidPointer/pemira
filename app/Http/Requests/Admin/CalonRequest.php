@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CalonRequest extends FormRequest
 {
@@ -16,9 +17,18 @@ class CalonRequest extends FormRequest
      */
     public function rules(): array
     {
+        $calon = $this->route('calon');
+
         return [
             'category_id' => ['required', 'exists:election_categories,id'],
-            'number' => ['required', 'integer', 'min:1'],
+            'number' => [
+                'required',
+                'integer',
+                'min:1',
+                Rule::unique('candidates', 'number')
+                    ->where('category_id', $this->input('category_id'))
+                    ->ignore($calon),
+            ],
             'vision' => ['required', 'string'],
             'mission' => ['required', 'string'],
             'photo' => ['nullable', 'image', 'max:2048'],
