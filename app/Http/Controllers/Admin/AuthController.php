@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -23,13 +24,18 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request): RedirectResponse
     {
+        $request->ensureIsNotRateLimited();
+
         $credentials = $request->only('email', 'password');
 
         if (Auth::guard('admin')->attempt($credentials)) {
+            RateLimiter::clear($request->throttleKey());
             $request->session()->regenerate();
 
             return redirect()->intended(route('admin.dashboard'));
         }
+
+        RateLimiter::hit($request->throttleKey());
 
         return back()->withErrors([
             'email' => 'Email atau password salah.',
