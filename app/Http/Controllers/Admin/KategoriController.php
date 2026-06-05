@@ -34,6 +34,11 @@ class KategoriController extends Controller
     {
         $category = $periode->categories()->create($request->validated());
 
+        $category->candidates()->create([
+            'is_empty_box' => true,
+            'number' => 0,
+        ]);
+
         AuditHelper::log('CREATE', 'ElectionCategory', $category->id, ['title' => $category->title]);
 
         return redirect()->route('admin.periode.kategori.index', $periode)

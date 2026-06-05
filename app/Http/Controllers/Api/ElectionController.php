@@ -87,7 +87,7 @@ class ElectionController extends Controller
 
         $nonEmptyBox = $candidates->where('is_empty_box', false);
 
-        if ($nonEmptyBox->count() > 1) {
+        if ($nonEmptyBox->count() !== 1) {
             $candidates = $nonEmptyBox->values();
         }
 
