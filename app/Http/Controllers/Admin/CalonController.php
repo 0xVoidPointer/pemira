@@ -19,6 +19,22 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CalonController extends Controller
 {
+    private static function validateAspectRatio(\Illuminate\Http\UploadedFile $file, int $expectedWidth, int $expectedHeight, string $field): void
+    {
+        [$width, $height] = getimagesize($file->getRealPath());
+
+        // Allow 5% tolerance
+        $ratio = $width / $height;
+        $expected = $expectedWidth / $expectedHeight;
+        $tolerance = 0.05;
+
+        if (abs($ratio - $expected) > $tolerance) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                $field => ["Rasio gambar harus {$expectedWidth}:{$expectedHeight}."],
+            ]);
+        }
+    }
+
     private function ensureBelongsToActivePeriod(Candidate $calon): void
     {
         $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
@@ -98,10 +114,22 @@ class CalonController extends Controller
         }
 
         $candidate = DB::transaction(function () use ($data, $request) {
-            // Handle photo upload
+            // Handle photo uploads
             $photoUrl = null;
             if ($request->hasFile('photo')) {
                 $photoUrl = $request->file('photo')->store('candidates', 'public');
+            }
+
+            $photoPortraitUrl = null;
+            if ($request->hasFile('photo_portrait')) {
+                self::validateAspectRatio($request->file('photo_portrait'), 9, 16, 'photo_portrait');
+                $photoPortraitUrl = $request->file('photo_portrait')->store('candidates', 'public');
+            }
+
+            $photoLandscapeUrl = null;
+            if ($request->hasFile('photo_landscape')) {
+                self::validateAspectRatio($request->file('photo_landscape'), 16, 9, 'photo_landscape');
+                $photoLandscapeUrl = $request->file('photo_landscape')->store('candidates', 'public');
             }
 
             $candidate = Candidate::create([
@@ -110,6 +138,8 @@ class CalonController extends Controller
                 'vision' => $data['vision'],
                 'mission' => $data['mission'],
                 'photo_url' => $photoUrl,
+                'photo_url_portrait' => $photoPortraitUrl,
+                'photo_url_landscape' => $photoLandscapeUrl,
             ]);
 
             // Create candidate members
@@ -164,10 +194,22 @@ class CalonController extends Controller
         }
 
         DB::transaction(function () use ($data, $request, $calon) {
-            // Handle photo upload
+            // Handle photo uploads
             $photoUrl = $calon->photo_url;
             if ($request->hasFile('photo')) {
                 $photoUrl = $request->file('photo')->store('candidates', 'public');
+            }
+
+            $photoPortraitUrl = $calon->photo_url_portrait;
+            if ($request->hasFile('photo_portrait')) {
+                self::validateAspectRatio($request->file('photo_portrait'), 9, 16, 'photo_portrait');
+                $photoPortraitUrl = $request->file('photo_portrait')->store('candidates', 'public');
+            }
+
+            $photoLandscapeUrl = $calon->photo_url_landscape;
+            if ($request->hasFile('photo_landscape')) {
+                self::validateAspectRatio($request->file('photo_landscape'), 16, 9, 'photo_landscape');
+                $photoLandscapeUrl = $request->file('photo_landscape')->store('candidates', 'public');
             }
 
             $calon->update([
@@ -176,6 +218,8 @@ class CalonController extends Controller
                 'vision' => $data['vision'],
                 'mission' => $data['mission'],
                 'photo_url' => $photoUrl,
+                'photo_url_portrait' => $photoPortraitUrl,
+                'photo_url_landscape' => $photoLandscapeUrl,
             ]);
 
             // Sync members: delete old, create new

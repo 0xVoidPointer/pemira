@@ -28,7 +28,8 @@ class Candidate extends Model
         'vision',
         'mission',
         'photo_url',
-        'video_url',
+        'photo_url_portrait',
+        'photo_url_landscape',
     ];
 
     /**

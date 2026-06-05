@@ -33,7 +33,7 @@
         </div>
 
         <div class="sm:col-span-2">
-            <label for="photo" class="block text-sm font-medium text-gray-700 mb-1.5">Foto Paslon</label>
+            <label for="photo" class="block text-sm font-medium text-gray-700 mb-1.5">Foto Paslon (Umum)</label>
             @if($c?->photo_url)
                 <div class="mb-3">
                     <img src="{{ asset('storage/' . $c->photo_url) }}" alt="Current photo" class="w-24 h-24 rounded-xl object-cover border-2 border-gray-100">
@@ -42,6 +42,30 @@
             <input type="file" id="photo" name="photo" accept="image/*"
                    class="w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition-colors">
             <p class="text-xs text-gray-400 mt-1">Format: JPG, PNG. Maks: 2MB</p>
+        </div>
+
+        <div>
+            <label for="photo_portrait" class="block text-sm font-medium text-gray-700 mb-1.5">Foto Portrait <span class="text-gray-400 font-normal">(9:16)</span></label>
+            @if($c?->photo_url_portrait)
+                <div class="mb-3">
+                    <img src="{{ asset('storage/' . $c->photo_url_portrait) }}" alt="Current portrait photo" class="w-16 h-28 rounded-xl object-cover border-2 border-gray-100">
+                </div>
+            @endif
+            <input type="file" id="photo_portrait" name="photo_portrait" accept="image/*"
+                   class="w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition-colors">
+            <p class="text-xs text-gray-400 mt-1">Rasio 9:16 (portrait). Format: JPG, PNG. Maks: 2MB</p>
+        </div>
+
+        <div>
+            <label for="photo_landscape" class="block text-sm font-medium text-gray-700 mb-1.5">Foto Landscape <span class="text-gray-400 font-normal">(16:9)</span></label>
+            @if($c?->photo_url_landscape)
+                <div class="mb-3">
+                    <img src="{{ asset('storage/' . $c->photo_url_landscape) }}" alt="Current landscape photo" class="w-36 h-20 rounded-xl object-cover border-2 border-gray-100">
+                </div>
+            @endif
+            <input type="file" id="photo_landscape" name="photo_landscape" accept="image/*"
+                   class="w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 transition-colors">
+            <p class="text-xs text-gray-400 mt-1">Rasio 16:9 (landscape). Format: JPG, PNG. Maks: 2MB</p>
         </div>
 
         <div class="sm:col-span-2">

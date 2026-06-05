@@ -32,6 +32,8 @@ class CalonRequest extends FormRequest
             'vision' => ['required', 'string'],
             'mission' => ['required', 'string'],
             'photo' => ['nullable', 'image', 'max:2048'],
+            'photo_portrait' => ['nullable', 'image', 'max:2048'],
+            'photo_landscape' => ['nullable', 'image', 'max:2048'],
 
             // Dynamic candidate members
             'members' => ['required', 'array', 'min:1'],
@@ -52,6 +54,8 @@ class CalonRequest extends FormRequest
             'vision' => 'Visi',
             'mission' => 'Misi',
             'photo' => 'Foto Paslon',
+            'photo_portrait' => 'Foto Paslon Portrait (9:16)',
+            'photo_landscape' => 'Foto Paslon Landscape (16:9)',
             'members' => 'Anggota Paslon',
             'members.*.name' => 'Nama Anggota',
             'members.*.nim' => 'NIM Anggota',
