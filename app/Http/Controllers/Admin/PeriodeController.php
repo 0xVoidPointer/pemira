@@ -6,6 +6,7 @@ use App\Helpers\AuditHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PeriodeRequest;
 use App\Models\ElectionPeriod;
+use App\Models\Faculty;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -14,7 +15,7 @@ class PeriodeController extends Controller
 {
     public function index(): View
     {
-        $periodes = ElectionPeriod::with('schedule')
+        $periodes = ElectionPeriod::with('schedules.faculty')
             ->orderByDesc('year')
             ->paginate(10);
 
@@ -23,7 +24,9 @@ class PeriodeController extends Controller
 
     public function create(): View
     {
-        return view('admin.periode.create');
+        $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
+
+        return view('admin.periode.create', compact('faculties'));
     }
 
     public function store(PeriodeRequest $request): RedirectResponse
@@ -41,10 +44,7 @@ class PeriodeController extends Controller
                 'created_by' => $data['created_by'],
             ]);
 
-            // Create election schedule
-            if (! empty($data['schedule'])) {
-                $period->schedule()->create($data['schedule']);
-            }
+            $this->syncSchedules($period, $data['schedules'] ?? []);
 
             return $period;
         });
@@ -57,9 +57,10 @@ class PeriodeController extends Controller
 
     public function edit(ElectionPeriod $periode): View
     {
-        $periode->load('schedule');
+        $periode->load('schedules.faculty');
+        $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
 
-        return view('admin.periode.edit', compact('periode'));
+        return view('admin.periode.edit', compact('periode', 'faculties'));
     }
 
     public function update(PeriodeRequest $request, ElectionPeriod $periode): RedirectResponse
@@ -74,13 +75,7 @@ class PeriodeController extends Controller
                 'theme_config' => $data['theme_config'] ?? $periode->theme_config,
             ]);
 
-            // Update or create election schedule
-            if (! empty($data['schedule'])) {
-                $periode->schedule()->updateOrCreate(
-                    ['period_id' => $periode->id],
-                    $data['schedule']
-                );
-            }
+            $this->syncSchedules($periode, $data['schedules'] ?? []);
         });
 
         AuditHelper::log('UPDATE', 'ElectionPeriod', $periode->id, ['name' => $periode->name]);
@@ -97,5 +92,28 @@ class PeriodeController extends Controller
 
         return redirect()->route('admin.periode.index')
             ->with('success', 'Periode berhasil dihapus.');
+    }
+
+    /**
+     * Replace all schedule rows for a period with the submitted data.
+     * Rows where either datetime field is empty are skipped.
+     *
+     * @param  array<string, array{vote_start_at: string, vote_end_at: string}>  $schedulesInput
+     */
+    private function syncSchedules(ElectionPeriod $period, array $schedulesInput): void
+    {
+        $period->schedules()->delete();
+
+        foreach ($schedulesInput as $facultyId => $times) {
+            if (empty($times['vote_start_at']) || empty($times['vote_end_at'])) {
+                continue;
+            }
+
+            $period->schedules()->create([
+                'scope_faculty_id' => $facultyId,
+                'vote_start_at' => $times['vote_start_at'],
+                'vote_end_at' => $times['vote_end_at'],
+            ]);
+        }
     }
 }
