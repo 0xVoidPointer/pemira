@@ -18,9 +18,13 @@ class CandidateMemberFactory extends Factory
      */
     public function definition(): array
     {
+        $student = Student::factory()->create();
+
         return [
             'candidate_id' => Candidate::factory(),
-            'student_id' => Student::factory(),
+            'student_id' => $student->id,
+            'name' => $student->name,
+            'nim' => $student->nim,
             'role' => CandidateMemberRole::Individual,
         ];
     }

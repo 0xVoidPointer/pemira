@@ -133,7 +133,7 @@ class ElectionController extends Controller
 
     public function getActivePeriod(): ElectionPeriod
     {
-        $activePeriod = ElectionPeriod::query()->voting()->first();
+        $activePeriod = ElectionPeriod::query()->scopes(['voting'])->first();
 
         if (! $activePeriod) {
             throw new ConflictHttpException('no active election period');
