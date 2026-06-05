@@ -77,7 +77,17 @@ class ElectionPeriod extends Model
     }
 
     /**
-     * Election schedule (One-to-One).
+     * All faculty schedules for this election period.
+     *
+     * @return HasMany<ElectionSchedule, $this>
+     */
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(ElectionSchedule::class, 'period_id');
+    }
+
+    /**
+     * Election schedule (One-to-One) — kept for backward compatibility.
      *
      * @return HasOne<ElectionSchedule, $this>
      */
