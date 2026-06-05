@@ -16,16 +16,6 @@
     </div>
 
     <div>
-        <label for="period_id" class="block text-sm font-medium text-gray-700 mb-1.5">Periode <span class="text-red-500">*</span></label>
-        <select id="period_id" name="period_id" required class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white">
-            <option value="">Pilih Periode</option>
-            @foreach($periodes as $p)
-                <option value="{{ $p->id }}" {{ old('period_id', $k?->period_id) === $p->id ? 'selected' : '' }}>{{ $p->name }} ({{ $p->year }})</option>
-            @endforeach
-        </select>
-    </div>
-
-    <div>
         <label for="type" class="block text-sm font-medium text-gray-700 mb-1.5">Tipe <span class="text-red-500">*</span></label>
         <select id="type" name="type" required class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white">
             <option value="PRESIDENT" {{ old('type', $k?->type?->value) === 'PRESIDENT' ? 'selected' : '' }}>Presiden</option>
@@ -55,17 +45,5 @@
         <textarea id="description" name="description" rows="3"
                   class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow resize-none"
                   placeholder="Deskripsi kategori pemilihan...">{{ old('description', $k?->description) }}</textarea>
-    </div>
-
-    <div>
-        <label for="vote_start_at" class="block text-sm font-medium text-gray-700 mb-1.5">Voting Mulai (opsional)</label>
-        <input type="datetime-local" id="vote_start_at" name="vote_start_at" value="{{ old('vote_start_at', $k?->vote_start_at?->format('Y-m-d\TH:i')) }}"
-               class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow">
-    </div>
-
-    <div>
-        <label for="vote_end_at" class="block text-sm font-medium text-gray-700 mb-1.5">Voting Selesai (opsional)</label>
-        <input type="datetime-local" id="vote_end_at" name="vote_end_at" value="{{ old('vote_end_at', $k?->vote_end_at?->format('Y-m-d\TH:i')) }}"
-               class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow">
     </div>
 </div>

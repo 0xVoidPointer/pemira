@@ -47,8 +47,10 @@ Route::middleware('admin')->group(function () {
         ->except(['show'])
         ->parameters(['departemen' => 'departemen']);
 
-    // Master Data — Kategori Pemilihan (Election Categories)
-    Route::resource('kategori', KategoriController::class)->except(['show']);
+    // Kategori Pemilihan — nested under Periode
+    Route::resource('periode.kategori', KategoriController::class)
+        ->except(['show'])
+        ->scoped(['kategori' => 'id']);
 
     // Pemilihan Aktif — Calon / Paslon
     Route::resource('calon', CalonController::class)->except(['show']);
