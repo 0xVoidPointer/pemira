@@ -10,6 +10,7 @@ use App\Http\Requests\Election\VoteRequest;
 use App\Models\Candidate;
 use App\Models\ElectionCategory;
 use App\Models\ElectionPeriod;
+use App\Models\ElectionSchedule;
 use App\Models\Student;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\Builder;
@@ -107,6 +108,24 @@ class ElectionController extends Controller
         $castBallots->execute($student, $activePeriod, $request->validated(), $request);
 
         return response()->json(['message' => 'success']);
+    }
+
+    public function activePeriodSchedule(): JsonResponse
+    {
+        $activePeriod = $this->getActivePeriod();
+
+        $student = $this->authenticatedStudent(required: true);
+
+        $schedule = ElectionSchedule::query()
+            ->where('period_id', $activePeriod->id)
+            ->where('scope_faculty_id', $student->faculty_id)
+            ->first();
+
+        if (! $schedule) {
+            throw new NotFoundHttpException('no schedule found for your faculty');
+        }
+
+        return response()->json($schedule);
     }
 
     public function getActivePeriod(): ElectionPeriod
