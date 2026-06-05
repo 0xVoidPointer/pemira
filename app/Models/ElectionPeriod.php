@@ -105,4 +105,14 @@ class ElectionPeriod extends Model
     {
         return $this->hasMany(ElectionCategory::class, 'period_id');
     }
+
+    /**
+     * Alias for categories() used by implicit route model binding scoping.
+     *
+     * @return HasMany<ElectionCategory, $this>
+     */
+    public function kategoris(): HasMany
+    {
+        return $this->categories();
+    }
 }
