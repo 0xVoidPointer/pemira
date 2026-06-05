@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ElectionPeriodStatus;
 use App\Helpers\AuditHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PeriodeRequest;
@@ -35,19 +36,38 @@ class PeriodeController extends Controller
         $data['theme_config'] = $data['theme_config'] ?? '{}';
         $data['created_by'] = auth('admin')->id();
 
-        $period = DB::transaction(function () use ($data) {
-            $period = ElectionPeriod::create([
-                'name' => $data['name'],
-                'year' => $data['year'],
-                'status' => $data['status'],
-                'theme_config' => $data['theme_config'],
-                'created_by' => $data['created_by'],
-            ]);
+        try {
+            $period = DB::transaction(function () use ($data) {
+                if ($data['status'] === ElectionPeriodStatus::Voting->value) {
+                    $conflict = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)
+                        ->lockForUpdate()
+                        ->exists();
 
-            $this->syncSchedules($period, $data['schedules'] ?? []);
+                    if ($conflict) {
+                        throw new \RuntimeException('__active_period_conflict__');
+                    }
+                }
 
-            return $period;
-        });
+                $period = ElectionPeriod::create([
+                    'name' => $data['name'],
+                    'year' => $data['year'],
+                    'status' => $data['status'],
+                    'theme_config' => $data['theme_config'],
+                    'created_by' => $data['created_by'],
+                ]);
+
+                $this->syncSchedules($period, $data['schedules'] ?? []);
+
+                return $period;
+            });
+        } catch (\RuntimeException $e) {
+            if ($e->getMessage() === '__active_period_conflict__') {
+                return redirect()->back()->withInput()->withErrors([
+                    'status' => 'Tidak boleh ada dua periode aktif secara bersamaan.',
+                ]);
+            }
+            throw $e;
+        }
 
         AuditHelper::log('CREATE', 'ElectionPeriod', $period->id, ['name' => $period->name]);
 
@@ -67,16 +87,36 @@ class PeriodeController extends Controller
     {
         $data = $request->validated();
 
-        DB::transaction(function () use ($data, $periode) {
-            $periode->update([
-                'name' => $data['name'],
-                'year' => $data['year'],
-                'status' => $data['status'],
-                'theme_config' => $data['theme_config'] ?? $periode->theme_config,
-            ]);
+        try {
+            DB::transaction(function () use ($data, $periode) {
+                if ($data['status'] === ElectionPeriodStatus::Voting->value) {
+                    $conflict = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)
+                        ->where('id', '!=', $periode->id)
+                        ->lockForUpdate()
+                        ->exists();
 
-            $this->syncSchedules($periode, $data['schedules'] ?? []);
-        });
+                    if ($conflict) {
+                        throw new \RuntimeException('__active_period_conflict__');
+                    }
+                }
+
+                $periode->update([
+                    'name' => $data['name'],
+                    'year' => $data['year'],
+                    'status' => $data['status'],
+                    'theme_config' => $data['theme_config'] ?? $periode->theme_config,
+                ]);
+
+                $this->syncSchedules($periode, $data['schedules'] ?? []);
+            });
+        } catch (\RuntimeException $e) {
+            if ($e->getMessage() === '__active_period_conflict__') {
+                return redirect()->back()->withInput()->withErrors([
+                    'status' => 'Tidak boleh ada dua periode aktif secara bersamaan.',
+                ]);
+            }
+            throw $e;
+        }
 
         AuditHelper::log('UPDATE', 'ElectionPeriod', $periode->id, ['name' => $periode->name]);
 
