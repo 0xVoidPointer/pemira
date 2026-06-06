@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Actions\Election\CastBallotsAction;
 use App\Enums\ElectionCategoryType;
+use App\Models\Ballot;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Election\VoteRequest;
@@ -107,6 +108,14 @@ class ElectionController extends Controller
         }
 
         $activePeriod = $this->getActivePeriod();
+
+        $hasVoted = Ballot::query()
+            ->where('student_id', $student->id)
+            ->whereHas('category', fn (Builder $query) => $query->where('period_id', $activePeriod->id))
+            ->exists();
+
+        if ($hasVoted)
+            throw new ConflictHttpException('student has already voted in this election period');
 
         $castBallots->execute($student, $activePeriod, $request->validated(), $request);
 

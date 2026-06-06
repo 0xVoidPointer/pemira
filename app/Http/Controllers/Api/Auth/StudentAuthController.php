@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Api\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\StudentLoginRequest;
+use App\Models\Ballot;
+use App\Models\ElectionPeriod;
 use App\Models\Student;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -32,6 +35,19 @@ class StudentAuthController extends Controller
 
         if (! $student->is_eligible) {
             return response()->json(['error' => 'Student is not eligible to vote'], 403);
+        }
+
+        $activePeriod = ElectionPeriod::query()->scopes(['voting'])->first();
+
+        if ($activePeriod) {
+            $hasVoted = Ballot::query()
+                ->where('student_id', $student->id)
+                ->whereHas('category', fn (Builder $query) => $query->where('period_id', $activePeriod->id))
+                ->exists();
+
+            if ($hasVoted) {
+                return response()->json(['error' => 'Student has already voted'], 403);
+            }
         }
 
         $token = auth('api')->login($student);

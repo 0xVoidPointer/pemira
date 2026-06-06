@@ -56,6 +56,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MessageResponse'
+        '403':
+          description: Student not eligible or has already voted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                notEligible:
+                  value:
+                    error: Student is not eligible to vote
+                alreadyVoted:
+                  value:
+                    error: Student has already voted
         '401':
           $ref: '#/components/responses/Unauthorized'
         '422':
@@ -214,11 +227,21 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '409':
-          description: No active election period or already voted in a category
+          description: No active election period, student not eligible, or already voted in this period
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                noActivePeriod:
+                  value:
+                    error: no active election period
+                notEligible:
+                  value:
+                    error: student is not eligible to vote
+                alreadyVoted:
+                  value:
+                    error: student has already voted in this election period
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
 
