@@ -8,13 +8,13 @@ use App\Http\Requests\Admin\UserRequest;
 use App\Enums\UserRole;
 use App\Models\ElectionPeriod;
 use App\Models\User;
-use Illuminate\Foundation\Auth\Access\Authorizable;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    use Authorizable;
+    use AuthorizesRequests;
 
     public function index(): View
     {
