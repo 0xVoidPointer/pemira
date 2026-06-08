@@ -36,6 +36,10 @@ class AppServiceProvider extends ServiceProvider
     private function configureRateLimiting(): void
     {
         RateLimiter::for('auth', function (Request $request) {
+            if (app()->environment('local', 'testing')) {
+                return Limit::none();
+            }
+
             return [
                 Limit::perMinute(5)->by($request->input('identifier').'|'.$request->ip()),
                 Limit::perMinute(20)->by($request->ip()),
@@ -43,6 +47,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('vote', function (Request $request) {
+            if (app()->environment('local', 'testing')) {
+                return Limit::none();
+            }
+
             $key = $request->user('api')?->getAuthIdentifier() ?? $request->ip();
 
             return Limit::perMinute(10)->by($key);
