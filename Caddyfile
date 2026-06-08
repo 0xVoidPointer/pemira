@@ -7,6 +7,12 @@ http://:80 {
     root * /app/public
     encode zstd gzip
 
+    # Forward real client IP from reverse proxy
+    header_up X-Real-IP {remote_host}
+    header_up X-Forwarded-For {remote_host}
+    header_up X-Forwarded-Proto {scheme}
+    header_up X-Forwarded-Host {host}
+
     @block_storage_php {
                            path_regexp ^/storage/.*\.php$
                        }
