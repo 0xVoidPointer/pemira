@@ -4,19 +4,25 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <h1 class="text-xl font-bold text-gray-900">Identitas Calon / Paslon</h1>
-            <p class="text-sm text-gray-500 mt-1">
-                @if($activePeriod)
-                    Periode aktif: <strong class="text-indigo-600">{{ $activePeriod->name }}</strong>
-                @else
-                    <span class="text-amber-600">Tidak ada periode aktif saat ini</span>
-                @endif
-            </p>
+            @if($allPeriods->isNotEmpty())
+                <form action="{{ route('admin.calon.index') }}" method="GET" class="mt-2 flex items-center gap-2">
+                    <label for="period-selector" class="text-sm text-gray-500 font-medium">Periode:</label>
+                    <select id="period-selector" name="period" onchange="this.form.submit()" class="px-3 py-1.5 border border-gray-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white text-gray-700 cursor-pointer transition-all duration-200">
+                        @foreach($allPeriods as $p)
+                            <option value="{{ $p->id }}" {{ $selectedPeriod && $selectedPeriod->id === $p->id ? 'selected' : '' }}>
+                                {{ $p->name }} ({{ $p->year }}) — {{ $p->status->value }}
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
+            @else
+                <p class="text-sm text-amber-600 mt-1">Tidak ada periode saat ini</p>
+            @endif
         </div>
-        @if($activePeriod)
+        @if($isEditable)
             <a href="{{ route('admin.calon.create') }}"
                class="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-semibold rounded-xl shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transition-all duration-300">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -27,7 +33,7 @@
         @endif
     </div>
 
-    @if(!$activePeriod)
+    @if($allPeriods->isEmpty())
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6">
             <div class="flex items-center gap-3">
                 <div class="flex-shrink-0 w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center">
@@ -36,18 +42,33 @@
                     </svg>
                 </div>
                 <div>
-                    <h3 class="text-sm font-semibold text-amber-800">Tidak Ada Periode Aktif</h3>
-                    <p class="text-xs text-amber-600">Aktifkan periode pemilihan terlebih dahulu untuk mengelola data calon.</p>
+                    <h3 class="text-sm font-semibold text-amber-800">Tidak Ada Periode</h3>
+                    <p class="text-xs text-amber-600">Buat periode pemilihan terlebih dahulu untuk mengelola data calon.</p>
                 </div>
             </div>
         </div>
     @else
-        <!-- Category Tabs -->
+        @if(!$isEditable && $selectedPeriod)
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4">
+                <div class="flex items-center gap-3">
+                    <div class="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 111.063.852l-.708 2.836a.75.75 0 001.063.852l.041-.028M12 9h.008v.008H12V9zm9 3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs text-blue-700 font-medium">
+                            Data calon tidak dapat ditambah, diubah, atau dihapus karena periode telah masuk tahapan <strong class="uppercase">{{ $selectedPeriod->status->value }}</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        @endif
         @if($categories->isNotEmpty())
             <div class="border-b border-gray-200">
                 <nav class="flex gap-1 overflow-x-auto px-1 -mb-px" aria-label="Kategori">
                     @foreach($categories as $category)
-                        <a href="{{ route('admin.calon.index', ['category' => $category->id]) }}"
+                        <a href="{{ route('admin.calon.index', ['period' => $selectedPeriod->id, 'category' => $category->id]) }}"
                            class="shrink-0 px-4 py-2.5 text-sm font-medium rounded-t-lg border-b-2 transition-colors whitespace-nowrap
                                {{ $activeCategory && $activeCategory->id === $category->id
                                    ? 'border-indigo-600 text-indigo-600 bg-indigo-50/50'
@@ -87,8 +108,8 @@
                                                     {{ $m->role->value === 'KETUA' ? 'bg-indigo-100 text-indigo-700' : 'bg-purple-100 text-purple-700' }}">
                                                     {{ $m->role->value }}
                                                 </span>
-                                                <span class="text-sm text-gray-800">{{ $m->name ?? $m->student?->full_name ?? '-' }}</span>
-                                                <span class="text-xs text-gray-400">({{ $m->nim ?? $m->student?->nim ?? '-' }})</span>
+                                                <span class="text-sm text-gray-800">{{ $m->name ?? '-' }}</span>
+                                                <span class="text-xs text-gray-400">({{ $m->nim ?? '-' }})</span>
                                             </div>
                                         @empty
                                             <span class="text-xs text-gray-400 italic">Belum ada anggota</span>
@@ -98,20 +119,33 @@
                                 <td class="px-6 py-4 text-gray-600 text-xs max-w-xs truncate">{{ Str::limit($c->vision, 80) }}</td>
                                 <td class="px-6 py-4 text-right">
                                     <div class="flex items-center justify-end gap-2">
-                                        <a href="{{ route('admin.calon.edit', $c) }}"
-                                           class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all" title="Edit">
-                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
-                                            </svg>
-                                        </a>
-                                        <form action="{{ route('admin.calon.destroy', $c) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus paslon ini?')">
-                                            @csrf @method('DELETE')
-                                            <button type="submit" class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all" title="Hapus">
+                                        @if($isEditable)
+                                            <a href="{{ route('admin.calon.edit', $c) }}"
+                                               class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all" title="Edit">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+                                                </svg>
+                                            </a>
+                                            <form action="{{ route('admin.calon.destroy', $c) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus paslon ini?')">
+                                                @csrf @method('DELETE')
+                                                <button type="submit" class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all" title="Hapus">
+                                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+                                                    </svg>
+                                                </button>
+                                            </form>
+                                        @else
+                                            <span class="p-2 text-gray-300 cursor-not-allowed rounded-lg inline-block" title="Tidak dapat diedit karena periode berstatus {{ $selectedPeriod->status->value }}">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+                                                </svg>
+                                            </span>
+                                            <span class="p-2 text-gray-300 cursor-not-allowed rounded-lg inline-block" title="Tidak dapat diedit karena periode berstatus {{ $selectedPeriod->status->value }}">
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
                                                 </svg>
-                                            </button>
-                                        </form>
+                                            </span>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>

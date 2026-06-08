@@ -11,15 +11,18 @@ use App\Models\Candidate;
 use App\Models\CandidateMember;
 use App\Models\ElectionCategory;
 use App\Models\ElectionPeriod;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CalonController extends Controller
 {
-    private static function validateAspectRatio(\Illuminate\Http\UploadedFile $file, int $expectedWidth, int $expectedHeight, string $field): void
+    private static function validateAspectRatio(UploadedFile $file, int $expectedWidth, int $expectedHeight, string $field): void
     {
         [$width, $height] = getimagesize($file->getRealPath());
 
@@ -29,17 +32,17 @@ class CalonController extends Controller
         $tolerance = 0.05;
 
         if (abs($ratio - $expected) > $tolerance) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
+            throw ValidationException::withMessages([
                 $field => ["Rasio gambar harus {$expectedWidth}:{$expectedHeight}."],
             ]);
         }
     }
 
-    private function ensureBelongsToActivePeriod(Candidate $calon): void
+    private function ensureBelongsToDraftPeriod(Candidate $calon): void
     {
-        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
+        $draftPeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Draft)->first();
 
-        if (! $activePeriod || $calon->category->period_id !== $activePeriod->id) {
+        if (! $draftPeriod || $calon->category->period_id !== $draftPeriod->id) {
             throw new NotFoundHttpException;
         }
     }
@@ -47,19 +50,36 @@ class CalonController extends Controller
     private function ensureNoVotesCast(Candidate $calon): void
     {
         if ($calon->tally && $calon->tally->vote_count > 0) {
-            abort(403, 'Tidak dapat mengubah calon yang sudah memiliki suara.');
+            throw new HttpResponseException(
+                redirect()->route('admin.calon.index')
+                    ->with('error', 'Tidak dapat mengubah calon yang sudah memiliki suara.')
+            );
         }
     }
+
     public function index(Request $request): View
     {
-        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
+        $allPeriods = ElectionPeriod::orderBy('year', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $selectedPeriod = null;
+        if ($request->filled('period')) {
+            $selectedPeriod = ElectionPeriod::find($request->query('period'));
+        }
+
+        if (! $selectedPeriod) {
+            $selectedPeriod = $allPeriods->first();
+        }
+
+        $isEditable = $selectedPeriod && $selectedPeriod->status === ElectionPeriodStatus::Draft;
 
         $categories = collect();
         $calons = collect();
         $activeCategory = null;
 
-        if ($activePeriod) {
-            $categories = $activePeriod->categories()
+        if ($selectedPeriod) {
+            $categories = $selectedPeriod->categories()
                 ->with('scopeFaculty')
                 ->get()
                 ->sortBy(function (ElectionCategory $category) {
@@ -85,32 +105,43 @@ class CalonController extends Controller
                     ->where('is_empty_box', false)
                     ->orderBy('number')
                     ->paginate(10)
-                    ->appends(['category' => $activeCategory->id]);
+                    ->appends([
+                        'period' => $selectedPeriod->id,
+                        'category' => $activeCategory->id,
+                    ]);
             }
         }
 
-        return view('admin.calon.index', compact('calons', 'activePeriod', 'categories', 'activeCategory'));
+        return view('admin.calon.index', compact('calons', 'allPeriods', 'selectedPeriod', 'isEditable', 'categories', 'activeCategory'));
     }
 
     public function create(): View
     {
-        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
-        $categories = $activePeriod
-            ? $activePeriod->categories()->with('scopeFaculty')->get()
-            : collect();
+        $draftPeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Draft)->first();
 
-        return view('admin.calon.create', compact('categories', 'activePeriod'));
+        if (! $draftPeriod) {
+            abort(403, 'Tidak ada periode dengan status Draft.');
+        }
+
+        $categories = $draftPeriod->categories()->with('scopeFaculty')->get();
+
+        return view('admin.calon.create', compact('categories', 'draftPeriod'));
     }
 
     public function store(CalonRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
-        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
+        $draftPeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Draft)->first();
+
+        if (! $draftPeriod) {
+            abort(403, 'Tidak ada periode dengan status Draft.');
+        }
+
         $category = ElectionCategory::findOrFail($data['category_id']);
 
-        if (! $activePeriod || $category->period_id !== $activePeriod->id) {
-            abort(403, 'Kategori tidak termasuk dalam periode aktif.');
+        if ($category->period_id !== $draftPeriod->id) {
+            abort(403, 'Kategori tidak termasuk dalam periode Draft.');
         }
 
         $candidate = DB::transaction(function () use ($data, $request) {
@@ -167,30 +198,30 @@ class CalonController extends Controller
     public function edit(Candidate $calon): View
     {
         $calon->load(['category.scopeFaculty', 'members', 'tally']);
-        $this->ensureBelongsToActivePeriod($calon);
+        $this->ensureBelongsToDraftPeriod($calon);
         $this->ensureNoVotesCast($calon);
 
-        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
-        $categories = $activePeriod
-            ? $activePeriod->categories()->with('scopeFaculty')->get()
+        $draftPeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Draft)->first();
+        $categories = $draftPeriod
+            ? $draftPeriod->categories()->with('scopeFaculty')->get()
             : collect();
 
-        return view('admin.calon.edit', compact('calon', 'categories', 'activePeriod'));
+        return view('admin.calon.edit', compact('calon', 'categories', 'draftPeriod'));
     }
 
     public function update(CalonRequest $request, Candidate $calon): RedirectResponse
     {
         $calon->load(['category', 'tally']);
-        $this->ensureBelongsToActivePeriod($calon);
+        $this->ensureBelongsToDraftPeriod($calon);
         $this->ensureNoVotesCast($calon);
 
         $data = $request->validated();
 
-        $activePeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)->first();
+        $draftPeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Draft)->first();
         $category = ElectionCategory::findOrFail($data['category_id']);
 
-        if (! $activePeriod || $category->period_id !== $activePeriod->id) {
-            abort(403, 'Kategori tidak termasuk dalam periode aktif.');
+        if (! $draftPeriod || $category->period_id !== $draftPeriod->id) {
+            abort(403, 'Kategori tidak termasuk dalam periode Draft.');
         }
 
         DB::transaction(function () use ($data, $request, $calon) {
@@ -243,7 +274,7 @@ class CalonController extends Controller
     public function destroy(Candidate $calon): RedirectResponse
     {
         $calon->load(['category', 'tally']);
-        $this->ensureBelongsToActivePeriod($calon);
+        $this->ensureBelongsToDraftPeriod($calon);
         $this->ensureNoVotesCast($calon);
 
         AuditHelper::log('DELETE', 'Candidate', $calon->id, ['number' => $calon->number]);
