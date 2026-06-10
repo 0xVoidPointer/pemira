@@ -37,6 +37,8 @@ class KategoriController extends Controller
         $category->candidates()->create([
             'is_empty_box' => true,
             'number' => 0,
+            'vision' => '-',
+            'mission' => '-',
         ]);
 
         AuditHelper::log('CREATE', 'ElectionCategory', $category->id, ['title' => $category->title]);
