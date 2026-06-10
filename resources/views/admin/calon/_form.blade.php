@@ -129,6 +129,7 @@
                                 class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white">
                             <option value="KETUA" {{ ($member['role'] ?? '') === 'KETUA' ? 'selected' : '' }}>Ketua</option>
                             <option value="WAKIL" {{ ($member['role'] ?? '') === 'WAKIL' ? 'selected' : '' }}>Wakil Ketua</option>
+                            <option value="INDIVIDUAL" {{ ($member['role'] ?? '') === 'INDIVIDUAL' ? 'selected' : '' }}>Individual</option>
                         </select>
                     </div>
                 </div>
@@ -180,6 +181,7 @@
                                 class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white">
                             <option value="KETUA">Ketua</option>
                             <option value="WAKIL" selected>Wakil Ketua</option>
+                            <option value="INDIVIDUAL">Individual</option>
                         </select>
                     </div>
                 </div>

@@ -39,7 +39,7 @@ class CalonRequest extends FormRequest
             'members' => ['required', 'array', 'min:1'],
             'members.*.name' => ['required', 'string', 'max:255'],
             'members.*.nim' => ['required', 'string', 'max:20'],
-            'members.*.role' => ['required', 'in:KETUA,WAKIL'],
+            'members.*.role' => ['required', 'in:KETUA,WAKIL,INDIVIDUAL'],
         ];
     }
 
