@@ -18,7 +18,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CalonController extends Controller
 {
@@ -35,15 +34,6 @@ class CalonController extends Controller
             throw ValidationException::withMessages([
                 $field => ["Rasio gambar harus {$expectedWidth}:{$expectedHeight}."],
             ]);
-        }
-    }
-
-    private function ensureBelongsToDraftPeriod(Candidate $calon): void
-    {
-        $draftPeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Draft)->first();
-
-        if (! $draftPeriod || $calon->category->period_id !== $draftPeriod->id) {
-            throw new NotFoundHttpException;
         }
     }
 
@@ -115,32 +105,52 @@ class CalonController extends Controller
         return view('admin.calon.index', compact('calons', 'allPeriods', 'selectedPeriod', 'isEditable', 'categories', 'activeCategory'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        $draftPeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Draft)->first();
+        $period = null;
 
-        if (! $draftPeriod) {
-            abort(403, 'Tidak ada periode dengan status Draft.');
+        if ($request->filled('period')) {
+            $period = ElectionPeriod::find($request->query('period'));
         }
 
-        $categories = $draftPeriod->categories()->with('scopeFaculty')->get();
+        if (! $period) {
+            $period = ElectionPeriod::where('status', ElectionPeriodStatus::Draft)->first();
+        }
 
-        return view('admin.calon.create', compact('categories', 'draftPeriod'));
+        if (! $period) {
+            abort(403, 'Tidak ada periode yang tersedia.');
+        }
+
+        if ($period->status !== ElectionPeriodStatus::Draft) {
+            abort(403, 'Periode ini tidak dalam status Draft.');
+        }
+
+        $categories = $period->categories()->with('scopeFaculty')->get();
+
+        return view('admin.calon.create', compact('categories', 'period'));
     }
 
     public function store(CalonRequest $request): RedirectResponse
     {
         $data = $request->validated();
 
-        $draftPeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Draft)->first();
+        $period = null;
 
-        if (! $draftPeriod) {
-            abort(403, 'Tidak ada periode dengan status Draft.');
+        if ($request->filled('period')) {
+            $period = ElectionPeriod::find($request->query('period'));
+        }
+
+        if (! $period) {
+            $period = ElectionPeriod::where('status', ElectionPeriodStatus::Draft)->first();
+        }
+
+        if (! $period || $period->status !== ElectionPeriodStatus::Draft) {
+            abort(403, 'Tidak ada periode Draft yang tersedia.');
         }
 
         $category = ElectionCategory::findOrFail($data['category_id']);
 
-        if ($category->period_id !== $draftPeriod->id) {
+        if ($category->period_id !== $period->id) {
             abort(403, 'Kategori tidak termasuk dalam periode Draft.');
         }
 
@@ -195,32 +205,54 @@ class CalonController extends Controller
             ->with('success', 'Calon/Paslon berhasil ditambahkan.');
     }
 
-    public function edit(Candidate $calon): View
+    public function edit(Request $request, Candidate $calon): View
     {
         $calon->load(['category.scopeFaculty', 'members', 'tally']);
-        $this->ensureBelongsToDraftPeriod($calon);
         $this->ensureNoVotesCast($calon);
 
-        $draftPeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Draft)->first();
-        $categories = $draftPeriod
-            ? $draftPeriod->categories()->with('scopeFaculty')->get()
-            : collect();
+        $period = null;
 
-        return view('admin.calon.edit', compact('calon', 'categories', 'draftPeriod'));
+        if ($request->filled('period')) {
+            $period = ElectionPeriod::find($request->query('period'));
+        }
+
+        if (! $period) {
+            $period = $calon->category->period;
+        }
+
+        if (! $period || $period->status !== ElectionPeriodStatus::Draft) {
+            abort(403, 'Periode tidak dalam status Draft.');
+        }
+
+        $categories = $period->categories()->with('scopeFaculty')->get();
+
+        return view('admin.calon.edit', compact('calon', 'categories', 'period'));
     }
 
     public function update(CalonRequest $request, Candidate $calon): RedirectResponse
     {
         $calon->load(['category', 'tally']);
-        $this->ensureBelongsToDraftPeriod($calon);
         $this->ensureNoVotesCast($calon);
 
         $data = $request->validated();
 
-        $draftPeriod = ElectionPeriod::where('status', ElectionPeriodStatus::Draft)->first();
+        $period = null;
+
+        if ($request->filled('period')) {
+            $period = ElectionPeriod::find($request->query('period'));
+        }
+
+        if (! $period) {
+            $period = $calon->category->period;
+        }
+
+        if (! $period || $period->status !== ElectionPeriodStatus::Draft) {
+            abort(403, 'Periode tidak dalam status Draft.');
+        }
+
         $category = ElectionCategory::findOrFail($data['category_id']);
 
-        if (! $draftPeriod || $category->period_id !== $draftPeriod->id) {
+        if ($category->period_id !== $period->id) {
             abort(403, 'Kategori tidak termasuk dalam periode Draft.');
         }
 
@@ -274,7 +306,12 @@ class CalonController extends Controller
     public function destroy(Candidate $calon): RedirectResponse
     {
         $calon->load(['category', 'tally']);
-        $this->ensureBelongsToDraftPeriod($calon);
+
+        $period = $calon->category->period;
+        if (! $period || $period->status !== ElectionPeriodStatus::Draft) {
+            abort(403, 'Periode tidak dalam status Draft.');
+        }
+
         $this->ensureNoVotesCast($calon);
 
         AuditHelper::log('DELETE', 'Candidate', $calon->id, ['number' => $calon->number]);

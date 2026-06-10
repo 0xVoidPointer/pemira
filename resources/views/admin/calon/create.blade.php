@@ -16,7 +16,7 @@
             <p class="text-sm text-gray-500 mt-1">Isi data paslon beserta anggotanya (Ketua & Wakil)</p>
         </div>
 
-        <form action="{{ route('admin.calon.store') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-5">
+        <form action="{{ route('admin.calon.store', ['period' => $period->id]) }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-5">
             @csrf
 
             @include('admin.calon._form')
