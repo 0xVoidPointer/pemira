@@ -80,6 +80,23 @@
             </div>
         @endif
 
+        @if($isEmptyBoxActive)
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                <div class="flex items-center gap-3">
+                    <div class="flex-shrink-0 w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs text-amber-700 font-medium">
+                            <strong>Kotak Kosong aktif</strong> karena hanya terdapat 1 paslon. Kotak Kosong akan muncul di ballot pemilih.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         <!-- Table -->
         <div class="bg-white rounded-2xl border border-gray-200/60 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">

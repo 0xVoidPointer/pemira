@@ -55,7 +55,7 @@ class CalonController extends Controller
 
         $selectedPeriod = null;
         if ($request->filled('period')) {
-            $selectedPeriod = ElectionPeriod::find($request->query('period'));
+            $selectedPeriod = ElectionPeriod::query()->find($request->query('period'));
         }
 
         if (! $selectedPeriod) {
@@ -67,6 +67,7 @@ class CalonController extends Controller
         $categories = collect();
         $calons = collect();
         $activeCategory = null;
+        $isEmptyBoxActive = false;
 
         if ($selectedPeriod) {
             $categories = $selectedPeriod->categories()
@@ -99,10 +100,15 @@ class CalonController extends Controller
                         'period' => $selectedPeriod->id,
                         'category' => $activeCategory->id,
                     ]);
+
+                $realCandidateCount = Candidate::query()->where('category_id', $activeCategory->id)
+                    ->where('is_empty_box', false)
+                    ->count();
+                $isEmptyBoxActive = $realCandidateCount === 1;
             }
         }
 
-        return view('admin.calon.index', compact('calons', 'allPeriods', 'selectedPeriod', 'isEditable', 'categories', 'activeCategory'));
+        return view('admin.calon.index', compact('calons', 'allPeriods', 'selectedPeriod', 'isEditable', 'categories', 'activeCategory', 'isEmptyBoxActive'));
     }
 
     public function create(Request $request): View
