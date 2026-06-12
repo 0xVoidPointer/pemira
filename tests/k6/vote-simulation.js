@@ -24,7 +24,7 @@ export default function () {
     }
 
     const student = students[index];
-    const baseUrl = 'http://localhost:8000'; // Target port for local app
+    const baseUrl = 'https://pemira.akmalmp.my.id'; // Target port for local app
 
     // 1. Log in student to get the JWT cookie
     const loginRes = http.post(
