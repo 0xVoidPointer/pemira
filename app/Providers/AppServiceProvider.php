@@ -35,6 +35,14 @@ class AppServiceProvider extends ServiceProvider
 
     private function configureRateLimiting(): void
     {
+        RateLimiter::for('api-wide', function (Request $request) {
+            if (app()->environment('local', 'testing')) {
+                return Limit::none();
+            }
+
+            return Limit::perMinute(300)->by($request->ip());
+        });
+
         RateLimiter::for('auth', function (Request $request) {
             if (app()->environment('local', 'testing')) {
                 return Limit::none();
