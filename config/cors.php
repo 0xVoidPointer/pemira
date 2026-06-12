@@ -23,7 +23,7 @@ return [
         env('FRONTEND_URL'),
         ...(env('APP_ENV') === 'production'
             ? []
-            : ['http://localhost:3000', 'http://localhost:5173']),
+            : ['*', 'http://localhost:3000', 'http://localhost:5173']),
     ])),
 
     'allowed_origins_patterns' => [],
