@@ -17,6 +17,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -54,7 +55,11 @@ class ElectionController extends Controller
             END ASC
         ");
 
-        return response()->json($builder->get());
+        $facultyId = $student?->faculty_id ?? 'guest';
+        $type = $request->filled('type') ? $request->string('type')->toString() : 'all';
+        $cacheKey = "api:period:{$activePeriod->id}:faculty:{$facultyId}:categories:type:{$type}";
+
+        return response()->json(Cache::remember($cacheKey, 300, fn () => $builder->get()));
     }
 
     public function activePeriodCandidates(string $type): JsonResponse
@@ -86,15 +91,21 @@ class ElectionController extends Controller
             throw new NotFoundHttpException('election category not found');
         }
 
-        $candidates = Candidate::with('members')
-            ->where('category_id', $category->id)
-            ->get();
+        $cacheKey = "api:period:{$activePeriod->id}:faculty:{$student->faculty_id}:candidates:type:{$categoryType->value}";
 
-        $nonEmptyBox = $candidates->where('is_empty_box', false);
+        $candidates = Cache::remember($cacheKey, 300, function () use ($category) {
+            $candidates = Candidate::with('members')
+                ->where('category_id', $category->id)
+                ->get();
 
-        if ($nonEmptyBox->count() !== 1) {
-            $candidates = $nonEmptyBox->values();
-        }
+            $nonEmptyBox = $candidates->where('is_empty_box', false);
+
+            if ($nonEmptyBox->count() !== 1) {
+                return $nonEmptyBox->values();
+            }
+
+            return $candidates;
+        });
 
         return response()->json($candidates);
     }
@@ -128,10 +139,12 @@ class ElectionController extends Controller
 
         $student = $this->authenticatedStudent(required: true);
 
-        $schedule = ElectionSchedule::query()
+        $cacheKey = "api:period:{$activePeriod->id}:faculty:{$student->faculty_id}:schedule";
+
+        $schedule = Cache::remember($cacheKey, 60, fn () => ElectionSchedule::query()
             ->where('period_id', $activePeriod->id)
             ->where('scope_faculty_id', $student->faculty_id)
-            ->first();
+            ->first());
 
         if (! $schedule) {
             throw new NotFoundHttpException('no schedule found for your faculty');
@@ -142,7 +155,11 @@ class ElectionController extends Controller
 
     public function getActivePeriod(): ElectionPeriod
     {
-        $activePeriod = ElectionPeriod::query()->scopes(['voting'])->first();
+        $activePeriod = Cache::remember(
+            'api:active_period',
+            60,
+            fn () => ElectionPeriod::query()->scopes(['voting'])->first(),
+        );
 
         if (! $activePeriod) {
             throw new ConflictHttpException('no active election period');
