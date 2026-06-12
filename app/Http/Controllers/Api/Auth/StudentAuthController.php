@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Symfony\Component\HttpFoundation\Cookie;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class StudentAuthController extends Controller
 {
@@ -29,25 +30,25 @@ class StudentAuthController extends Controller
             })
             ->first();
 
-        if (! $student || ! Hash::check($password, $student->password)) {
+        if (!$student || !Hash::check($password, $student->password)) {
             return response()->json(['error' => 'Invalid credentials'], 401);
         }
 
-        if (! $student->is_eligible) {
+        if (!$student->is_eligible) {
             return response()->json(['error' => 'Student is not eligible to vote'], 403);
         }
 
         $activePeriod = ElectionPeriod::query()->scopes(['voting'])->first();
 
-        if ($activePeriod) {
-            $hasVoted = Ballot::query()
-                ->where('student_id', $student->id)
-                ->whereHas('category', fn (Builder $query) => $query->where('period_id', $activePeriod->id))
-                ->exists();
+        if (!$activePeriod) throw new ConflictHttpException("tidak ada periode aktif");
 
-            if ($hasVoted) {
-                return response()->json(['error' => 'Student has already voted'], 403);
-            }
+        $hasVoted = Ballot::query()
+            ->where('student_id', $student->id)
+            ->whereHas('category', fn(Builder $query) => $query->where('period_id', $activePeriod->id))
+            ->exists();
+
+        if ($hasVoted) {
+            return response()->json(['error' => 'Student has already voted'], 403);
         }
 
         $token = auth('api')->login($student);
@@ -80,7 +81,7 @@ class StudentAuthController extends Controller
      */
     private function makeAuthCookie(string $token): Cookie
     {
-        $ttlMinutes = (int) config('jwt.ttl', 60);
+        $ttlMinutes = (int)config('jwt.ttl', 60);
 
         return Cookie::create('jwt_token')
             ->withValue($token)

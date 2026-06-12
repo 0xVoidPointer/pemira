@@ -71,6 +71,14 @@ paths:
                 alreadyVoted:
                   value:
                     error: Student has already voted
+        '409':
+          description: No active election period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: tidak ada periode aktif
         '401':
           description: Invalid credentials
           content:
