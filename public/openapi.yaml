@@ -56,6 +56,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MessageResponse'
+              example:
+                message: Authenticated
         '403':
           description: Student not eligible or has already voted
           content:
@@ -70,7 +72,13 @@ paths:
                   value:
                     error: Student has already voted
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Invalid credentials
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
 
@@ -100,6 +108,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MessageResponse'
+              example:
+                message: Logged out
         '401':
           $ref: '#/components/responses/Unauthorized'
 
@@ -222,12 +232,31 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MessageResponse'
+              example:
+                message: success
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Invalid vote payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidVotesCount:
+                  value:
+                    error: invalid votes count
+                duplicateCategory:
+                  value:
+                    error: duplicate category in votes
+                invalidCategoryId:
+                  value:
+                    error: there is invalid category id
+                invalidCandidateId:
+                  value:
+                    error: there is invalid candidate id
         '401':
           $ref: '#/components/responses/Unauthorized'
         '409':
-          description: No active election period, student not eligible, or already voted in this period
+          description: Conflict - voting not allowed
           content:
             application/json:
               schema:
@@ -242,6 +271,12 @@ paths:
                 alreadyVoted:
                   value:
                     error: student has already voted in this election period
+                scheduleNotOpen:
+                  value:
+                    error: voting is not open for your faculty
+                alreadyVotedCategory:
+                  value:
+                    error: already voted in this category
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
 
@@ -500,5 +535,6 @@ components:
         votes:
           type: array
           minItems: 1
+          maxItems: 10
           items:
             $ref: '#/components/schemas/VoteItem'
