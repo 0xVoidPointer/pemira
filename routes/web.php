@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 //})->where('any', '^(?!admin).*$');
 
 Route::get('/', function () {
-    return view('entry');
+    return "Hai this is developer";
 });
 
 Route::get('/docs', fn () => view('openapi'));
