@@ -509,9 +509,12 @@ components:
         candidate_id:
           type: string
           format: uuid
-        student_id:
+        name:
           type: string
-          format: uuid
+          format: string
+        nim:
+          type: string
+          format: string
         role:
           $ref: '#/components/schemas/CandidateRole'
 
