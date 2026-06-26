@@ -126,6 +126,10 @@ class PeriodeController extends Controller
 
     public function destroy(ElectionPeriod $periode): RedirectResponse
     {
+        if ($periode->categories()->whereHas('ballots')->exists()) {
+            return redirect()->back()->with('error', 'Tidak dapat menghapus periode karena sudah ada suara yang masuk.');
+        }
+
         AuditHelper::log('DELETE', 'ElectionPeriod', $periode->id, ['name' => $periode->name]);
 
         $periode->delete();
