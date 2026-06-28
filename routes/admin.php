@@ -67,6 +67,13 @@ Route::middleware('admin')->group(function () {
     // Log Aktivitas (read-only)
     Route::get('logs', [LogController::class, 'index'])->name('logs.index');
 
+    // Rekapitulasi
+    Route::prefix('rekapitulasi')->name('rekapitulasi.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\RekapitulasiController::class, 'index'])->name('index');
+        Route::get('pdf', [\App\Http\Controllers\Admin\RekapitulasiController::class, 'exportPdf'])->name('pdf');
+        Route::get('csv', [\App\Http\Controllers\Admin\RekapitulasiController::class, 'exportCsv'])->name('csv');
+    });
+
     // Pemantauan & Analitik
     Route::prefix('monitoring')->name('monitoring.')->group(function () {
         Route::get('/', [MonitoringController::class, 'index'])->name('index');
