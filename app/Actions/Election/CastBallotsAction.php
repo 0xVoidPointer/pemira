@@ -94,8 +94,8 @@ class CastBallotsAction
         $scheduleOpen = ElectionSchedule::query()
             ->where('period_id', $activePeriod->id)
             ->where('scope_faculty_id', $student->faculty_id)
-            ->whereDate('vote_start_at', '<=', now())
-            ->whereDate('vote_end_at', '>=', now())
+            ->where('vote_start_at', '<=', now())
+            ->where('vote_end_at', '>=', now())
             ->exists();
 
         if (! $scheduleOpen) {
