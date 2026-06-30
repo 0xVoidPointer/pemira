@@ -12,6 +12,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class RekapitulasiController extends Controller
 {
@@ -93,7 +94,7 @@ class RekapitulasiController extends Controller
         return $pdf->download($filename);
     }
 
-    public function exportCsv(): Response
+    public function exportCsv(): StreamedResponse|Response
     {
         $period = ElectionPeriod::with('schedules.faculty')
             ->where('status', ElectionPeriodStatus::Voting)
