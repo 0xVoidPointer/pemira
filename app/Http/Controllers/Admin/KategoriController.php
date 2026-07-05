@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ElectionPeriodStatus;
 use App\Helpers\AuditHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\KategoriRequest;
@@ -15,15 +16,21 @@ class KategoriController extends Controller
 {
     public function index(ElectionPeriod $periode): View
     {
+        $isEditable = $periode->status === ElectionPeriodStatus::Draft;
+
         $kategoris = $periode->categories()
             ->orderByDesc('created_at')
             ->paginate(10);
 
-        return view('admin.kategori.index', compact('periode', 'kategoris'));
+        return view('admin.kategori.index', compact('periode', 'kategoris', 'isEditable'));
     }
 
     public function create(ElectionPeriod $periode): View
     {
+        if ($periode->status !== ElectionPeriodStatus::Draft) {
+            abort(403, 'Periode tidak dalam status Draft.');
+        }
+
         $fakultas = Faculty::all()->sortBy('name');
 
         return view('admin.kategori.create', compact('periode', 'fakultas'));
@@ -31,6 +38,10 @@ class KategoriController extends Controller
 
     public function store(KategoriRequest $request, ElectionPeriod $periode): RedirectResponse
     {
+        if ($periode->status !== ElectionPeriodStatus::Draft) {
+            abort(403, 'Periode tidak dalam status Draft.');
+        }
+
         $category = $periode->categories()->create($request->validated());
 
         $category->candidates()->create([
@@ -48,6 +59,10 @@ class KategoriController extends Controller
 
     public function edit(ElectionPeriod $periode, ElectionCategory $kategori): View
     {
+        if ($periode->status !== ElectionPeriodStatus::Draft) {
+            abort(403, 'Periode tidak dalam status Draft.');
+        }
+
         $fakultas = Faculty::all()->sortBy('name');
 
         return view('admin.kategori.edit', compact('periode', 'kategori', 'fakultas'));
@@ -55,6 +70,10 @@ class KategoriController extends Controller
 
     public function update(KategoriRequest $request, ElectionPeriod $periode, ElectionCategory $kategori): RedirectResponse
     {
+        if ($periode->status !== ElectionPeriodStatus::Draft) {
+            abort(403, 'Periode tidak dalam status Draft.');
+        }
+
         $kategori->update($request->validated());
 
         AuditHelper::log('UPDATE', 'ElectionCategory', $kategori->id, ['title' => $kategori->title]);
@@ -65,6 +84,10 @@ class KategoriController extends Controller
 
     public function destroy(ElectionPeriod $periode, ElectionCategory $kategori): RedirectResponse
     {
+        if ($periode->status !== ElectionPeriodStatus::Draft) {
+            abort(403, 'Periode tidak dalam status Draft.');
+        }
+
         AuditHelper::log('DELETE', 'ElectionCategory', $kategori->id, ['title' => $kategori->title]);
 
         $kategori->delete();
