@@ -21,7 +21,6 @@ class CandidateMember extends Model
      */
     protected $fillable = [
         'candidate_id',
-        'student_id',
         'name',
         'nim',
         'role',
@@ -47,15 +46,5 @@ class CandidateMember extends Model
     public function candidate(): BelongsTo
     {
         return $this->belongsTo(Candidate::class);
-    }
-
-    /**
-     * Student fulfilling the membership.
-     *
-     * @return BelongsTo<Student, $this>
-     */
-    public function student(): BelongsTo
-    {
-        return $this->belongsTo(Student::class);
     }
 }

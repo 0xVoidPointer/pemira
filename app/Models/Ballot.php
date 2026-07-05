@@ -24,7 +24,7 @@ class Ballot extends Model
      */
     protected $fillable = [
         'category_id',
-        'student_id',
+        'voter_nim',
         'voted_at',
         'ip_address',
         'user_agent',
@@ -50,15 +50,5 @@ class Ballot extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(ElectionCategory::class, 'category_id');
-    }
-
-    /**
-     * Student who cast the ballot.
-     *
-     * @return BelongsTo<Student, $this>
-     */
-    public function student(): BelongsTo
-    {
-        return $this->belongsTo(Student::class);
     }
 }

@@ -40,16 +40,6 @@ class Faculty extends Model
     }
 
     /**
-     * Students enrolled in this faculty.
-     *
-     * @return HasMany<Student, $this>
-     */
-    public function students(): HasMany
-    {
-        return $this->hasMany(Student::class);
-    }
-
-    /**
      * Departments within this faculty.
      *
      * @return HasMany<Department, $this>

@@ -9,11 +9,9 @@ use App\Models\CandidateMember;
 use App\Models\ElectionCategory;
 use App\Models\ElectionPeriod;
 use App\Models\Faculty;
-use App\Models\Student;
 use App\Models\User;
 use App\Models\VoteTally;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class ElectionSeeder extends Seeder
 {
@@ -79,17 +77,21 @@ class ElectionSeeder extends Seeder
             ]);
 
             $faculty = $facultyPool->random();
-            $ketua = $this->makeStudent($faculty);
-            $wakil = $this->makeStudent($facultyPool->random());
+
+            // Generate dummy NIM for ketua and wakil
+            $ketuaNim = $this->generateNim($faculty);
+            $wakilNim = $this->generateNim($facultyPool->random());
 
             CandidateMember::factory()->ketua()->create([
                 'candidate_id' => $candidate->id,
-                'student_id' => $ketua->id,
+                'name' => fake('id_ID')->name(),
+                'nim' => $ketuaNim,
             ]);
 
             CandidateMember::factory()->wakil()->create([
                 'candidate_id' => $candidate->id,
-                'student_id' => $wakil->id,
+                'name' => fake('id_ID')->name(),
+                'nim' => $wakilNim,
             ]);
 
             VoteTally::factory()->create([
@@ -107,11 +109,13 @@ class ElectionSeeder extends Seeder
                 'number' => $i,
             ]);
 
-            $student = $this->makeStudent($facultyPool->random());
+            $faculty = $facultyPool->random();
+            $nim = $this->generateNim($faculty);
 
             CandidateMember::factory()->create([
                 'candidate_id' => $candidate->id,
-                'student_id' => $student->id,
+                'name' => fake('id_ID')->name(),
+                'nim' => $nim,
                 'role' => CandidateMemberRole::Individual,
             ]);
 
@@ -122,18 +126,14 @@ class ElectionSeeder extends Seeder
         }
     }
 
-    private function makeStudent(Faculty $faculty): Student
+    /**
+     * Generate a NIM following the pattern: {FACULTY_CODE}{YY}{SEQUENCE}
+     */
+    private function generateNim(Faculty $faculty): string
     {
-        $existing = Student::where('faculty_id', $faculty->id)->count();
         $year = fake()->numberBetween(2018, 2025);
-        $seq = $existing + 1;
-        $nim = sprintf('%s%02d%06d', strtoupper($faculty->code), $year % 100, $seq);
+        $seq = fake()->numberBetween(1, 999999);
 
-        return Student::factory()->forFaculty($faculty)->create([
-            'nim' => $nim,
-            'email' => strtolower($nim).'@student.pemira.test',
-            'password' => Hash::make('student123'),
-            'enrollment_year' => $year,
-        ]);
+        return sprintf('%s%02d%06d', strtoupper($faculty->code), $year % 100, $seq);
     }
 }
