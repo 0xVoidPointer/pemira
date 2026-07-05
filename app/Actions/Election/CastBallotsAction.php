@@ -2,12 +2,12 @@
 
 namespace App\Actions\Election;
 
+use App\DataTransferObjects\AuthenticatedVoter;
 use App\Models\Ballot;
 use App\Models\Candidate;
 use App\Models\ElectionCategory;
 use App\Models\ElectionPeriod;
 use App\Models\ElectionSchedule;
-use App\Models\Student;
 use App\Models\VoteTally;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -18,21 +18,21 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 class CastBallotsAction
 {
     /**
-     * Persist ballots for a student within an active election period.
+     * Persist ballots for a voter within an active election period.
      *
      * @param  array{votes: array<int, array{category_id: string, candidate_id: string}>}  $validated
      */
     public function execute(
-        Student $student,
+        AuthenticatedVoter $voter,
         ElectionPeriod $activePeriod,
         array $validated,
         Request $request,
     ): void {
-        $this->ensureScheduleOpen($student, $activePeriod);
+        $this->ensureScheduleOpen($voter, $activePeriod);
 
         $eligibleCategoryIds = ElectionCategory::query()
             ->where('period_id', $activePeriod->id)
-            ->forFaculty($student->faculty_id)
+            ->forFaculty($voter->facultyId)
             ->pluck('id');
 
         if ($eligibleCategoryIds->count() !== count($validated['votes'])) {
@@ -62,12 +62,12 @@ class CastBallotsAction
             }
         }
 
-        DB::transaction(function () use ($validated, $student, $request) {
+        DB::transaction(function () use ($validated, $voter, $request) {
             foreach ($validated['votes'] as $vote) {
                 try {
                     Ballot::create([
                         'category_id' => $vote['category_id'],
-                        'student_id' => $student->id,
+                        'voter_nim' => $voter->nim,
                         'ip_address' => $request->ip(),
                         'user_agent' => $request->userAgent(),
                     ]);
@@ -89,11 +89,11 @@ class CastBallotsAction
         });
     }
 
-    private function ensureScheduleOpen(Student $student, ElectionPeriod $activePeriod): void
+    private function ensureScheduleOpen(AuthenticatedVoter $voter, ElectionPeriod $activePeriod): void
     {
         $scheduleOpen = ElectionSchedule::query()
             ->where('period_id', $activePeriod->id)
-            ->where('scope_faculty_id', $student->faculty_id)
+            ->where('scope_faculty_id', $voter->facultyId)
             ->where('vote_start_at', '<=', now())
             ->where('vote_end_at', '>=', now())
             ->exists();

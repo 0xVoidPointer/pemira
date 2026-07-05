@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Actions\Election\CastBallotsAction;
+use App\DataTransferObjects\AuthenticatedVoter;
 use App\Enums\ElectionCategoryType;
 use App\Models\Ballot;
 use App\Enums\UserRole;
@@ -12,7 +13,6 @@ use App\Models\Candidate;
 use App\Models\ElectionCategory;
 use App\Models\ElectionPeriod;
 use App\Models\ElectionSchedule;
-use App\Models\Student;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -32,13 +32,13 @@ class ElectionController extends Controller
     {
         $activePeriod = $this->getActivePeriod();
 
-        $student = $this->authenticatedStudent();
+        $voter = $this->authenticatedVoter();
 
         $builder = ElectionCategory::query()
             ->where('period_id', $activePeriod->id);
 
-        if ($student !== null) {
-            $builder->forFaculty($student->faculty_id);
+        if ($voter !== null) {
+            $builder->forFaculty($voter->facultyId);
         }
 
         $builder->when(
@@ -55,7 +55,7 @@ class ElectionController extends Controller
             END ASC
         ");
 
-        $facultyId = $student?->faculty_id ?? 'guest';
+        $facultyId = $voter?->facultyId ?? 'guest';
         $type = $request->filled('type') ? $request->string('type')->toString() : 'all';
         $cacheKey = "api:period:{$activePeriod->id}:faculty:{$facultyId}:categories:type:{$type}";
 
@@ -69,7 +69,7 @@ class ElectionController extends Controller
 
         $activePeriod = $this->getActivePeriod();
 
-        $student = $this->authenticatedStudent(required: true);
+        $voter = $this->authenticatedVoter(required: true);
 
         $categoryType = match (strtolower($type)) {
             'president' => ElectionCategoryType::President,
@@ -83,7 +83,7 @@ class ElectionController extends Controller
             ->where('type', $categoryType)
             ->when(
                 $categoryType === ElectionCategoryType::FacultyGovernor,
-                fn (Builder $query) => $query->forFaculty($student->faculty_id),
+                fn (Builder $query) => $query->forFaculty($voter->facultyId),
             )
             ->first();
 
@@ -91,7 +91,7 @@ class ElectionController extends Controller
             throw new NotFoundHttpException('election category not found');
         }
 
-        $cacheKey = "api:period:{$activePeriod->id}:faculty:{$student->faculty_id}:candidates:type:{$categoryType->value}";
+        $cacheKey = "api:period:{$activePeriod->id}:faculty:{$voter->facultyId}:candidates:type:{$categoryType->value}";
 
         $candidates = Cache::remember($cacheKey, 300, function () use ($category) {
             $candidates = Candidate::with('members')
@@ -112,23 +112,19 @@ class ElectionController extends Controller
 
     public function activePeriodCandidatesVotes(VoteRequest $request, CastBallotsAction $castBallots): JsonResponse
     {
-        $student = $this->authenticatedStudent(required: true);
-
-        if (! $student->is_eligible) {
-            throw new ConflictHttpException('student is not eligible to vote');
-        }
+        $voter = $this->authenticatedVoter(required: true);
 
         $activePeriod = $this->getActivePeriod();
 
         $hasVoted = Ballot::query()
-            ->where('student_id', $student->id)
+            ->where('voter_nim', $voter->nim)
             ->whereHas('category', fn (Builder $query) => $query->where('period_id', $activePeriod->id))
             ->exists();
 
         if ($hasVoted)
             throw new ConflictHttpException('student has already voted in this election period');
 
-        $castBallots->execute($student, $activePeriod, $request->validated(), $request);
+        $castBallots->execute($voter, $activePeriod, $request->validated(), $request);
 
         return response()->json(['message' => 'success']);
     }
@@ -137,13 +133,13 @@ class ElectionController extends Controller
     {
         $activePeriod = $this->getActivePeriod();
 
-        $student = $this->authenticatedStudent(required: true);
+        $voter = $this->authenticatedVoter(required: true);
 
-        $cacheKey = "api:period:{$activePeriod->id}:faculty:{$student->faculty_id}:schedule";
+        $cacheKey = "api:period:{$activePeriod->id}:faculty:{$voter->facultyId}:schedule";
 
         $schedule = Cache::remember($cacheKey, 60, fn () => ElectionSchedule::query()
             ->where('period_id', $activePeriod->id)
-            ->where('scope_faculty_id', $student->faculty_id)
+            ->where('scope_faculty_id', $voter->facultyId)
             ->first());
 
         if (! $schedule) {
@@ -168,7 +164,7 @@ class ElectionController extends Controller
         return $activePeriod;
     }
 
-    private function authenticatedStudent(bool $required = false): ?Student
+    private function authenticatedVoter(bool $required = false): ?AuthenticatedVoter
     {
         $claims = auth()->guard('api')->payload(false);
 
@@ -180,16 +176,10 @@ class ElectionController extends Controller
             return null;
         }
 
-        if ($claims->get('role') !== UserRole::Mahasiswa->value) {
+        if ($claims->get('role') !== 'mahasiswa') {
             throw new AuthenticationException;
         }
 
-        $student = Student::query()->find($claims->get('sub'));
-
-        if (! $student) {
-            throw new AuthenticationException;
-        }
-
-        return $student;
+        return AuthenticatedVoter::fromJwtClaims($claims->toArray());
     }
 }
