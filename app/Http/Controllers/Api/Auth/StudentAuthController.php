@@ -52,8 +52,8 @@ class StudentAuthController extends Controller
         $profile = $profileResult['data'];
 
         // Extract student data
-        $nim = $profile['nim'] ?? $identifier;
-        $name = $profile['nama'] ?? 'Unknown';
+        $nim = $profile['data']['nim'] ?? $identifier;
+        $name = $profile['data']['nama'] ?? 'Unknown';
         $facultyCode = explode('.', $nim)[0][0] ?? null;
 
         if (!$facultyCode) {
@@ -103,7 +103,7 @@ class StudentAuthController extends Controller
                 'nim' => $nim,
                 'name' => $name,
                 'faculty_code' => $facultyCode,
-                'faculty_name' => $faculty->nama,
+                'faculty_name' => $faculty->name,
             ])
             ->withCookie($this->makeAuthCookie($token));
     }
