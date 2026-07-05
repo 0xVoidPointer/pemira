@@ -36,7 +36,7 @@
             <label for="photo" class="block text-sm font-medium text-gray-700 mb-1.5">Foto Paslon (Umum)</label>
             @if($c?->photo_url)
                 <div class="mb-3">
-                    <img src="{{ asset('storage/' . $c->photo_url) }}" alt="Current photo" class="w-24 h-24 rounded-xl object-cover border-2 border-gray-100">
+                    <img src="{{ $c->photo_url }}" alt="Current photo" class="w-24 h-24 rounded-xl object-cover border-2 border-gray-100">
                 </div>
             @endif
             <input type="file" id="photo" name="photo" accept="image/*"
@@ -48,7 +48,7 @@
             <label for="photo_portrait" class="block text-sm font-medium text-gray-700 mb-1.5">Foto Portrait <span class="text-gray-400 font-normal">(9:16)</span></label>
             @if($c?->photo_url_portrait)
                 <div class="mb-3">
-                    <img src="{{ asset('storage/' . $c->photo_url_portrait) }}" alt="Current portrait photo" class="w-16 h-28 rounded-xl object-cover border-2 border-gray-100">
+                    <img src="{{ $c->photo_url_portrait }}" alt="Current portrait photo" class="w-16 h-28 rounded-xl object-cover border-2 border-gray-100">
                 </div>
             @endif
             <input type="file" id="photo_portrait" name="photo_portrait" accept="image/*"
@@ -60,7 +60,7 @@
             <label for="photo_landscape" class="block text-sm font-medium text-gray-700 mb-1.5">Foto Landscape <span class="text-gray-400 font-normal">(16:9)</span></label>
             @if($c?->photo_url_landscape)
                 <div class="mb-3">
-                    <img src="{{ asset('storage/' . $c->photo_url_landscape) }}" alt="Current landscape photo" class="w-36 h-20 rounded-xl object-cover border-2 border-gray-100">
+                    <img src="{{ $c->photo_url_landscape }}" alt="Current landscape photo" class="w-36 h-20 rounded-xl object-cover border-2 border-gray-100">
                 </div>
             @endif
             <input type="file" id="photo_landscape" name="photo_landscape" accept="image/*"

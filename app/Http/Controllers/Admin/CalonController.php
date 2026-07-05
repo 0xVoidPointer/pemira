@@ -265,18 +265,18 @@ class CalonController extends Controller
 
         DB::transaction(function () use ($data, $request, $calon) {
             // Handle photo uploads
-            $photoUrl = $calon->photo_url;
+            $photoUrl = $calon->getOriginal('photo_url');
             if ($request->hasFile('photo')) {
                 $photoUrl = $request->file('photo')->store('candidates', 'public');
             }
 
-            $photoPortraitUrl = $calon->photo_url_portrait;
+            $photoPortraitUrl = $calon->getOriginal('photo_url_portrait');
             if ($request->hasFile('photo_portrait')) {
                 self::validateAspectRatio($request->file('photo_portrait'), 9, 16, 'photo_portrait');
                 $photoPortraitUrl = $request->file('photo_portrait')->store('candidates', 'public');
             }
 
-            $photoLandscapeUrl = $calon->photo_url_landscape;
+            $photoLandscapeUrl = $calon->getOriginal('photo_url_landscape');
             if ($request->hasFile('photo_landscape')) {
                 self::validateAspectRatio($request->file('photo_landscape'), 16, 9, 'photo_landscape');
                 $photoLandscapeUrl = $request->file('photo_landscape')->store('candidates', 'public');

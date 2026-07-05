@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 
 class Candidate extends Model
 {
@@ -44,6 +45,21 @@ class Candidate extends Model
             'is_empty_box' => 'boolean',
             'is_individual' => 'boolean',
         ];
+    }
+
+    public function getPhotoUrlAttribute(?string $value): ?string
+    {
+        return $value ? Storage::disk('public')->url($value) : null;
+    }
+
+    public function getPhotoUrlPortraitAttribute(?string $value): ?string
+    {
+        return $value ? Storage::disk('public')->url($value) : null;
+    }
+
+    public function getPhotoUrlLandscapeAttribute(?string $value): ?string
+    {
+        return $value ? Storage::disk('public')->url($value) : null;
     }
 
     /**
