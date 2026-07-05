@@ -61,6 +61,25 @@
                             </td>
                             <td class="px-6 py-4 text-right">
                                 <div class="flex items-center justify-end gap-2">
+                                    @if($p->status->value === 'DRAFT')
+                                        <form action="{{ route('admin.periode.updateStatus', $p) }}" method="POST" onsubmit="return confirm('Aktifkan periode ini untuk voting?')">
+                                            @csrf @method('PATCH')
+                                            <button type="submit" class="p-2 text-emerald-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all" title="Aktifkan Voting">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/>
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    @elseif($p->status->value === 'VOTING')
+                                        <form action="{{ route('admin.periode.updateStatus', $p) }}" method="POST" onsubmit="return confirm('Tutup voting periode ini?')">
+                                            @csrf @method('PATCH')
+                                            <button type="submit" class="p-2 text-blue-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all" title="Selesai">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    @endif
                                     <a href="{{ route('admin.periode.kategori.index', $p) }}"
                                        class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all" title="Kategori">
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">

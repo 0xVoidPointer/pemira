@@ -124,6 +124,49 @@ class PeriodeController extends Controller
             ->with('success', 'Periode berhasil diperbarui.');
     }
 
+    public function updateStatus(ElectionPeriod $periode): RedirectResponse
+    {
+        $nextStatus = match ($periode->status) {
+            ElectionPeriodStatus::Draft => ElectionPeriodStatus::Voting,
+            ElectionPeriodStatus::Voting => ElectionPeriodStatus::Done,
+            default => null,
+        };
+
+        if ($nextStatus === null) {
+            return redirect()->back()->with('error', 'Status ini tidak dapat diubah.');
+        }
+
+        try {
+            DB::transaction(function () use ($periode, $nextStatus) {
+                if ($nextStatus === ElectionPeriodStatus::Voting) {
+                    $conflict = ElectionPeriod::where('status', ElectionPeriodStatus::Voting)
+                        ->where('id', '!=', $periode->id)
+                        ->lockForUpdate()
+                        ->exists();
+
+                    if ($conflict) {
+                        throw new \RuntimeException('__active_period_conflict__');
+                    }
+                }
+
+                $periode->update(['status' => $nextStatus]);
+            });
+        } catch (\RuntimeException $e) {
+            if ($e->getMessage() === '__active_period_conflict__') {
+                return redirect()->back()->with('error', 'Tidak boleh ada dua periode aktif secara bersamaan.');
+            }
+            throw $e;
+        }
+
+        AuditHelper::log('UPDATE', 'ElectionPeriod', $periode->id, [
+            'name' => $periode->name,
+            'status' => $nextStatus->value,
+        ]);
+
+        return redirect()->route('admin.periode.index')
+            ->with('success', 'Status berhasil diubah ke '.$nextStatus->value.'.');
+    }
+
     public function destroy(ElectionPeriod $periode): RedirectResponse
     {
         if ($periode->categories()->whereHas('ballots')->exists()) {

@@ -40,6 +40,8 @@ Route::middleware('admin')->group(function () {
 
     // Master Data — Periode & Election Schedules
     Route::resource('periode', PeriodeController::class)->except(['show']);
+    Route::patch('periode/{periode}/status', [PeriodeController::class, 'updateStatus'])
+        ->name('periode.updateStatus');
 
     // Master Data — Departemen
     Route::resource('departemen', DepartemenController::class)
