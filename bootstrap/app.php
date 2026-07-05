@@ -51,7 +51,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 ], Response::HTTP_UNAUTHORIZED);
             }
 
-            return route('login');
+            return route('admin.login');
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {

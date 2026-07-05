@@ -12,7 +12,6 @@ final readonly class AuthenticatedVoter
         public string $nim,
         public string $name,
         public string $facultyCode,
-        public string $facultyId,
     ) {}
 
     /**
@@ -26,7 +25,6 @@ final readonly class AuthenticatedVoter
             nim: $claims['nim'],
             name: $claims['name'],
             facultyCode: $claims['faculty_code'],
-            facultyId: $claims['faculty_id'],
         );
     }
 }

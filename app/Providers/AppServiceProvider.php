@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Auth\SiadinStudentProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -31,6 +33,10 @@ class AppServiceProvider extends ServiceProvider
         Model::preventLazyLoading(! $this->app->isProduction());
 
         $this->configureRateLimiting();
+
+        Auth::provider('siadin', function ($app, array $config) {
+            return new SiadinStudentProvider();
+        });
     }
 
     private function configureRateLimiting(): void

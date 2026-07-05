@@ -50,7 +50,7 @@ return [
 
         'api' => [
             'driver' => 'jwt',
-            'provider' => null, // Stateless JWT auth with custom claims, no provider needed
+            'provider' => 'siadin', // Stateless JWT auth with custom claims, no provider needed
         ],
     ],
 
@@ -76,6 +76,9 @@ return [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
         ],
+        'siadin' => [
+            'driver' => 'siadin',
+        ]
     ],
 
     /*
