@@ -7,7 +7,6 @@ use App\Models\Ballot;
 use App\Models\ElectionCategory;
 use App\Models\ElectionPeriod;
 use App\Models\Faculty;
-use App\Models\Student;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -49,16 +48,17 @@ class MonitoringMetricsService
     private function turnout(ElectionPeriod $period, $categoryIds): array
     {
         return Cache::remember($this->key($period, 'turnout'), $this->ttl(), function () use ($categoryIds) {
-            $dpt = (int) Student::where('is_eligible', true)->count();
+            // DPT no longer tracked in local DB (students table removed)
+            // Turnout now calculated based on unique voters (by NIM)
             $voted = (int) Ballot::whereIn('category_id', $categoryIds)
-                ->distinct('student_id')
-                ->count('student_id');
+                ->distinct('voter_nim')
+                ->count('voter_nim');
 
             return [
-                'dpt' => $dpt,
+                'dpt' => null, // No longer available without students table
                 'voted' => $voted,
-                'remaining' => max(0, $dpt - $voted),
-                'percent' => $dpt > 0 ? round($voted * 100 / $dpt, 2) : 0.0,
+                'remaining' => null, // Cannot calculate without DPT
+                'percent' => null, // Cannot calculate without DPT
             ];
         });
     }
@@ -102,22 +102,17 @@ class MonitoringMetricsService
     {
         return Cache::remember($this->key($period, 'turnout_by_category'), $this->ttl(), function () use ($period) {
             $cats = ElectionCategory::where('period_id', $period->id)->get();
-            $totalEligible = (int) Student::where('is_eligible', true)->count();
 
-            return $cats->map(function (ElectionCategory $c) use ($totalEligible) {
-                $eligible = $c->scope_faculty_id
-                    ? (int) Student::where('is_eligible', true)->where('faculty_id', $c->scope_faculty_id)->count()
-                    : $totalEligible;
-
+            return $cats->map(function (ElectionCategory $c) {
                 $voted = (int) Ballot::where('category_id', $c->id)->count();
 
                 return [
                     'category_id' => $c->id,
                     'title' => $c->title,
                     'type' => $c->type->value,
-                    'eligible' => $eligible,
+                    'eligible' => null, // No longer available without students table
                     'voted' => $voted,
-                    'percent' => $eligible > 0 ? round($voted * 100 / $eligible, 2) : 0.0,
+                    'percent' => null, // Cannot calculate without eligible count
                 ];
             })->all();
         });
@@ -126,24 +121,19 @@ class MonitoringMetricsService
     private function turnoutByFaculty(ElectionPeriod $period, $categoryIds): array
     {
         return Cache::remember($this->key($period, 'turnout_by_faculty'), $this->ttl(), function () use ($categoryIds) {
-            $voted = Ballot::query()
-                ->join('students', 'students.id', '=', 'ballots.student_id')
-                ->whereIn('ballots.category_id', $categoryIds)
-                ->select('students.faculty_id', DB::raw('COUNT(DISTINCT ballots.student_id) as voted'))
-                ->groupBy('students.faculty_id')
-                ->pluck('voted', 'faculty_id');
+            // Since ballots now store voter_nim (not student_id with faculty FK),
+            // we can't directly count voters by faculty from ballots table alone.
+            // We would need to parse NIM faculty codes or maintain a separate mapping.
+            // For now, return basic ballot counts without faculty breakdown.
 
-            return Faculty::orderBy('code')->get()->map(function (Faculty $f) use ($voted) {
-                $eligible = (int) Student::where('faculty_id', $f->id)->where('is_eligible', true)->count();
-                $v = (int) ($voted[$f->id] ?? 0);
-
+            return Faculty::orderBy('code')->get()->map(function (Faculty $f) {
                 return [
                     'faculty_id' => $f->id,
                     'code' => $f->code,
                     'name' => $f->name,
-                    'eligible' => $eligible,
-                    'voted' => $v,
-                    'percent' => $eligible > 0 ? round($v * 100 / $eligible, 2) : 0.0,
+                    'eligible' => null, // No longer available
+                    'voted' => null, // Cannot determine from ballot.voter_nim alone
+                    'percent' => null,
                 ];
             })->all();
         });

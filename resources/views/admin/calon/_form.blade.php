@@ -98,8 +98,8 @@
             $members = old('members', []);
             if (empty($members) && $c) {
                 $members = $c->members->map(fn($m) => [
-                    'name' => $m->name ?? $m->student?->full_name ?? '',
-                    'nim' => $m->nim ?? $m->student?->nim ?? '',
+                    'name' => $m->name,
+                    'nim' => $m->nim,
                     'role' => $m->role->value ?? $m->role ?? '',
                 ])->toArray();
             }

@@ -7,7 +7,6 @@ use App\Enums\ElectionPeriodStatus;
 use App\Models\Ballot;
 use App\Models\Candidate;
 use App\Models\ElectionPeriod;
-use App\Models\Student;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -24,7 +23,7 @@ class DashboardController extends Controller
 
         $stats = [
             'candidates' => 0,
-            'dpt' => 0,
+            'dpt' => null, // No longer available (students table removed)
             'ballots' => 0,
         ];
 
@@ -33,7 +32,6 @@ class DashboardController extends Controller
             $categoryIds = $activePeriod->categories()->pluck('id');
 
             $stats['candidates'] = Candidate::whereIn('category_id', $categoryIds)->count();
-            $stats['dpt'] = Student::where('is_eligible', true)->count();
             $stats['ballots'] = Ballot::whereIn('category_id', $categoryIds)->count();
         }
 
