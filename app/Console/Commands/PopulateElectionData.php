@@ -12,13 +12,10 @@ use App\Models\ElectionCategory;
 use App\Models\ElectionPeriod;
 use App\Models\ElectionSchedule;
 use App\Models\Faculty;
-use App\Models\Student;
 use App\Models\VoteTally;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class PopulateElectionData extends Command
 {
@@ -28,16 +25,16 @@ class PopulateElectionData extends Command
      * @var string
      */
     protected $signature = 'app:populate-election-data
-                            {--students=2000 : Number of students to generate}
+                            {--voters=2000 : Number of voter NIMs to generate for testing}
                             {--votes=0 : Number of pre-populated votes to seed}
-                            {--file=tests/k6/students.json : Output JSON path for student credentials}';
+                            {--file=tests/k6/voters.json : Output JSON path for voter credentials}';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Populate election data in append mode and generate credentials JSON for k6 load testing';
+    protected $description = 'Populate election data and generate voter NIM list for k6 load testing (no DB persistence)';
 
     /**
      * Execute the console command.
@@ -48,11 +45,11 @@ class PopulateElectionData extends Command
         if (Faculty::count() === 0) {
             $this->info('Seeding default faculties...');
             $facultiesData = [
-                ['code' => 'E', 'name' => 'Fakultas Teknik', 'dean_name' => 'Dr. Budi', 'is_active' => true],
-                ['code' => 'B', 'name' => 'Fakultas Ekonomi dan Bisnis', 'dean_name' => 'Dr. Citra', 'is_active' => true],
-                ['code' => 'D', 'name' => 'Fakultas Kesehatan', 'dean_name' => 'Dr. Dian', 'is_active' => true],
-                ['code' => 'K', 'name' => 'Fakultas Kedokteran', 'dean_name' => 'Dr. Eka', 'is_active' => true],
-                ['code' => 'A', 'name' => 'Fakultas Ilmu Komputer', 'dean_name' => 'Dr. Fajar', 'is_active' => true],
+                ['code' => 'E', 'name' => 'Fakultas Teknik', 'is_active' => true],
+                ['code' => 'B', 'name' => 'Fakultas Ekonomi dan Bisnis', 'is_active' => true],
+                ['code' => 'D', 'name' => 'Fakultas Kesehatan', 'is_active' => true],
+                ['code' => 'K', 'name' => 'Fakultas Kedokteran', 'is_active' => true],
+                ['code' => 'A', 'name' => 'Fakultas Ilmu Komputer', 'is_active' => true],
             ];
             foreach ($facultiesData as $data) {
                 Faculty::factory()->create($data);
@@ -132,82 +129,58 @@ class PopulateElectionData extends Command
             }
         }
 
-        // 5. Generate and append students
-        $studentsCount = (int) $this->option('students');
+        // 5. Generate voter NIMs (no DB persistence)
+        $votersCount = (int) $this->option('voters');
         $votesCount = (int) $this->option('votes');
 
-        if ($votesCount > $studentsCount) {
-            $this->error('Cannot pre-populate more votes than the number of generated students.');
+        if ($votesCount > $votersCount) {
+            $this->error('Cannot pre-populate more votes than the number of generated voters.');
 
             return 1;
         }
 
-        $this->info("Generating {$studentsCount} unique students in append mode...");
+        $this->info("Generating {$votersCount} unique voter NIMs (no DB storage)...");
 
-        $hashedPassword = Hash::make('student123');
-        $studentsData = [];
-        $newStudents = [];
-
+        $votersData = [];
         $facultySequences = [];
+
         foreach ($faculties as $faculty) {
-            $facultySequences[$faculty->id] = Student::where('faculty_id', $faculty->id)->count();
+            $facultySequences[$faculty->id] = 0;
         }
 
-        for ($i = 0; $i < $studentsCount; $i++) {
+        for ($i = 0; $i < $votersCount; $i++) {
             $faculty = $faculties->random();
             $facultySequences[$faculty->id]++;
             $seq = $facultySequences[$faculty->id];
 
             $year = fake()->numberBetween(2018, 2025);
             $nim = sprintf('%s%02d%06d', strtoupper($faculty->code), $year % 100, $seq);
-            $email = strtolower($nim).'@student.pemira.test';
-            $fullName = fake()->name();
-            $id = (string) Str::uuid();
+            $fullName = fake('id_ID')->name();
 
-            $studentsData[] = [
-                'id' => $id,
-                'faculty_id' => $faculty->id,
+            $votersData[] = [
                 'nim' => $nim,
                 'full_name' => $fullName,
-                'email' => $email,
-                'password' => $hashedPassword,
-                'is_eligible' => true,
-                'enrollment_year' => $year,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
-
-            $newStudents[] = [
-                'id' => $id,
-                'nim' => $nim,
-                'email' => $email,
                 'faculty_id' => $faculty->id,
-                'full_name' => $fullName,
+                'faculty_code' => $faculty->code,
             ];
         }
 
-        foreach (array_chunk($studentsData, 500) as $chunk) {
-            Student::insert($chunk);
-        }
-
-        $this->info("Successfully appended {$studentsCount} students.");
-
-        // 6. Optionally pre-populate votes for some of the new students
-        $unvotedStudents = [];
+        // 6. Optionally pre-populate votes using generated NIMs
+        $unvotedVoters = [];
 
         if ($votesCount > 0) {
-            $this->info("Pre-populating {$votesCount} votes from the newly generated students...");
+            $this->info("Pre-populating {$votesCount} votes using generated NIMs...");
 
-            $shuffled = collect($newStudents)->shuffle();
+            $shuffled = collect($votersData)->shuffle();
             $toVote = $shuffled->take($votesCount);
-            $unvotedStudents = $shuffled->skip($votesCount)->values()->all();
+            $unvotedVoters = $shuffled->skip($votesCount)->values()->all();
 
             $bar = $this->output->createProgressBar($toVote->count());
             $bar->start();
 
-            foreach ($toVote as $studentData) {
+            foreach ($toVote as $voterData) {
                 $categories = ElectionCategory::where('period_id', $activePeriod->id)
-                    ->forFaculty($studentData['faculty_id'])
+                    ->forFaculty($voterData['faculty_id'])
                     ->get();
 
                 // Distribute votes randomly over the last 24 hours for realistic charts
@@ -224,11 +197,11 @@ class PopulateElectionData extends Command
                     }
                 }
 
-                DB::transaction(function () use ($votes, $studentData, $votedAt): void {
+                DB::transaction(function () use ($votes, $voterData, $votedAt): void {
                     foreach ($votes as $vote) {
                         Ballot::create([
                             'category_id' => $vote['category_id'],
-                            'student_id' => $studentData['id'],
+                            'voter_nim' => $voterData['nim'],
                             'ip_address' => fake()->ipv4(),
                             'user_agent' => fake()->userAgent(),
                             'voted_at' => $votedAt,
@@ -249,18 +222,18 @@ class PopulateElectionData extends Command
             $this->newLine();
             $this->info("Successfully pre-populated {$votesCount} votes.");
         } else {
-            $unvotedStudents = $newStudents;
+            $unvotedVoters = $votersData;
         }
 
-        // 7. Write credentials to JSON file for k6
+        // 7. Write voter credentials to JSON file for k6
         $file = $this->option('file');
         $dir = dirname($file);
         if (! is_dir($dir)) {
             mkdir($dir, 0755, true);
         }
 
-        file_put_contents($file, json_encode($unvotedStudents, JSON_PRETTY_PRINT));
-        $this->info('Saved '.count($unvotedStudents)." unvoted student credentials to {$file} for k6 load testing.");
+        file_put_contents($file, json_encode($unvotedVoters, JSON_PRETTY_PRINT));
+        $this->info('Saved '.count($unvotedVoters)." unvoted voter credentials to {$file} for k6 load testing.");
 
         return 0;
     }
@@ -279,17 +252,19 @@ class PopulateElectionData extends Command
             ]);
 
             $faculty = $facultyPool->random();
-            $ketua = $this->makeStudent($faculty);
-            $wakil = $this->makeStudent($facultyPool->random());
+            $ketuaNim = $this->generateNim($faculty);
+            $wakilNim = $this->generateNim($facultyPool->random());
 
             CandidateMember::factory()->ketua()->create([
                 'candidate_id' => $candidate->id,
-                'student_id' => $ketua->id,
+                'name' => fake('id_ID')->name(),
+                'nim' => $ketuaNim,
             ]);
 
             CandidateMember::factory()->wakil()->create([
                 'candidate_id' => $candidate->id,
-                'student_id' => $wakil->id,
+                'name' => fake('id_ID')->name(),
+                'nim' => $wakilNim,
             ]);
 
             VoteTally::factory()->create([
@@ -312,11 +287,12 @@ class PopulateElectionData extends Command
                 'number' => $i,
             ]);
 
-            $student = $this->makeStudent($facultyPool->random());
+            $nim = $this->generateNim($facultyPool->random());
 
             CandidateMember::factory()->create([
                 'candidate_id' => $candidate->id,
-                'student_id' => $student->id,
+                'name' => fake('id_ID')->name(),
+                'nim' => $nim,
                 'role' => CandidateMemberRole::Individual,
             ]);
 
@@ -328,20 +304,13 @@ class PopulateElectionData extends Command
     }
 
     /**
-     * Create a student helper method.
+     * Generate a NIM following the pattern: {FACULTY_CODE}{YY}{SEQUENCE}
      */
-    private function makeStudent(Faculty $faculty): Student
+    private function generateNim(Faculty $faculty): string
     {
-        $existing = Student::where('faculty_id', $faculty->id)->count();
         $year = fake()->numberBetween(2018, 2025);
-        $seq = $existing + 1;
-        $nim = sprintf('%s%02d%06d', strtoupper($faculty->code), $year % 100, $seq);
+        $seq = fake()->numberBetween(1, 999999);
 
-        return Student::factory()->forFaculty($faculty)->create([
-            'nim' => $nim,
-            'email' => strtolower($nim).'@student.pemira.test',
-            'password' => Hash::make('student123'),
-            'enrollment_year' => $year,
-        ]);
+        return sprintf('%s%02d%06d', strtoupper($faculty->code), $year % 100, $seq);
     }
 }
