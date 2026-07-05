@@ -9,7 +9,6 @@ use App\Models\CandidateMember;
 use App\Models\ElectionCategory;
 use App\Models\ElectionPeriod;
 use App\Models\Faculty;
-use App\Models\Student;
 use App\Models\User;
 use App\Models\VoteTally;
 use Illuminate\Database\Seeder;
@@ -25,11 +24,19 @@ class ElectionSeeder extends Seeder
             'name' => 'Pemira 2026',
             'year' => 2026,
             'status' => ElectionPeriodStatus::Voting,
-            'reg_start_at' => now()->subDays(30),
-            'reg_end_at' => now()->subDays(10),
-            'vote_start_at' => now()->subDay(),
-            'vote_end_at' => now()->addDays(2),
             'created_by' => $admin?->id,
+        ]);
+
+        // Create election schedule for this period
+        $period->schedule()->create([
+            'registration_start_at' => now()->subDays(30),
+            'registration_end_at' => now()->subDays(20),
+            'verification_start_at' => now()->subDays(19),
+            'verification_end_at' => now()->subDays(12),
+            'campaign_start_at' => now()->subDays(11),
+            'campaign_end_at' => now()->subDays(2),
+            'voting_start_at' => now()->subDay(),
+            'voting_end_at' => now()->addDays(2),
         ]);
 
         $presidentCategory = ElectionCategory::factory()
@@ -51,7 +58,7 @@ class ElectionSeeder extends Seeder
 
         foreach ($faculties as $faculty) {
             $facultyCategory = ElectionCategory::factory()
-                ->facultyGovernor($faculty)
+                ->facultyGovernor($faculty->code)
                 ->create([
                     'period_id' => $period->id,
                     'title' => "Gubernur {$faculty->code} 2026",
@@ -70,17 +77,21 @@ class ElectionSeeder extends Seeder
             ]);
 
             $faculty = $facultyPool->random();
-            $ketua = Student::factory()->forFaculty($faculty)->create();
-            $wakil = Student::factory()->forFaculty($facultyPool->random())->create();
+
+            // Generate dummy NIM for ketua and wakil
+            $ketuaNim = $this->generateNim($faculty);
+            $wakilNim = $this->generateNim($facultyPool->random());
 
             CandidateMember::factory()->ketua()->create([
                 'candidate_id' => $candidate->id,
-                'student_id' => $ketua->id,
+                'name' => fake('id_ID')->name(),
+                'nim' => $ketuaNim,
             ]);
 
             CandidateMember::factory()->wakil()->create([
                 'candidate_id' => $candidate->id,
-                'student_id' => $wakil->id,
+                'name' => fake('id_ID')->name(),
+                'nim' => $wakilNim,
             ]);
 
             VoteTally::factory()->create([
@@ -93,16 +104,18 @@ class ElectionSeeder extends Seeder
     private function seedIndividualCandidates(ElectionCategory $category, $facultyPool, int $count): void
     {
         for ($i = 1; $i <= $count; $i++) {
-            $candidate = Candidate::factory()->create([
+            $candidate = Candidate::factory()->individual()->create([
                 'category_id' => $category->id,
                 'number' => $i,
             ]);
 
-            $student = Student::factory()->forFaculty($facultyPool->random())->create();
+            $faculty = $facultyPool->random();
+            $nim = $this->generateNim($faculty);
 
             CandidateMember::factory()->create([
                 'candidate_id' => $candidate->id,
-                'student_id' => $student->id,
+                'name' => fake('id_ID')->name(),
+                'nim' => $nim,
                 'role' => CandidateMemberRole::Individual,
             ]);
 
@@ -111,5 +124,16 @@ class ElectionSeeder extends Seeder
                 'vote_count' => fake()->numberBetween(0, 300),
             ]);
         }
+    }
+
+    /**
+     * Generate a NIM following the pattern: {FACULTY_CODE}{YY}{SEQUENCE}
+     */
+    private function generateNim(object $faculty): string
+    {
+        $year = fake()->numberBetween(2018, 2025);
+        $seq = fake()->numberBetween(1, 999999);
+
+        return sprintf('%s%02d%06d', strtoupper($faculty->code), $year % 100, $seq);
     }
 }

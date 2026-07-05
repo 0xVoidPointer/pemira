@@ -10,16 +10,11 @@ class FacultySeeder extends Seeder
     public function run(): void
     {
         $faculties = [
-            ['code' => 'FT', 'name' => 'Fakultas Teknik'],
-            ['code' => 'FILKOM', 'name' => 'Fakultas Ilmu Komputer'],
-            ['code' => 'FEB', 'name' => 'Fakultas Ekonomi dan Bisnis'],
-            ['code' => 'FH', 'name' => 'Fakultas Hukum'],
-            ['code' => 'FK', 'name' => 'Fakultas Kedokteran'],
-            ['code' => 'FMIPA', 'name' => 'Fakultas Matematika dan Ilmu Pengetahuan Alam'],
-            ['code' => 'FISIP', 'name' => 'Fakultas Ilmu Sosial dan Politik'],
-            ['code' => 'FP', 'name' => 'Fakultas Pertanian'],
-            ['code' => 'FPSI', 'name' => 'Fakultas Psikologi'],
-            ['code' => 'FIB', 'name' => 'Fakultas Ilmu Budaya'],
+            ['code' => 'E', 'name' => 'Fakultas Teknik', 'is_active' => true],
+            ['code' => 'B', 'name' => 'Fakultas Ekonomi dan Bisnis', 'is_active' => true],
+            ['code' => 'D', 'name' => 'Fakultas Kesehatan', 'is_active' => true],
+            ['code' => 'K', 'name' => 'Fakultas Kedokteran', 'is_active' => true],
+            ['code' => 'A', 'name' => 'Fakultas Ilmu Komputer', 'is_active' => true],
         ];
 
         foreach ($faculties as $data) {

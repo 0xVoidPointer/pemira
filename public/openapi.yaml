@@ -1,0 +1,551 @@
+openapi: 3.0.3
+info:
+  title: Pemira API
+  description: Election management system API for student elections (Pemira).
+  version: 1.0.0
+servers:
+  - url: /
+    description: Default server
+
+tags:
+  - name: Health
+  - name: Auth
+  - name: Election (Active)
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/health:
+    get:
+      tags: [Health]
+      summary: Health check
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: server is up
+
+  /api/student/auth:
+    post:
+      tags: [Auth]
+      summary: Student login (by email or NIM)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequestStudent'
+      responses:
+        '200':
+          description: Login success (JWT set via HttpOnly cookie)
+          headers:
+            Set-Cookie:
+              description: 'jwt_token=<JWT>; Path=/api; HttpOnly; SameSite=None (Secure in production)'
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              example:
+                message: Authenticated
+        '403':
+          description: Student not eligible or has already voted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                notEligible:
+                  value:
+                    error: Student is not eligible to vote
+                alreadyVoted:
+                  value:
+                    error: Student has already voted
+        '409':
+          description: No active election period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: tidak ada periode aktif
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Invalid credentials
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /api/student/auth/verify:
+    get:
+      tags: [Auth]
+      summary: Verify student JWT (via cookie or bearer token)
+      responses:
+        '200':
+          description: Token is valid (empty response body)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/student/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Student logout (invalidate JWT and clear cookie)
+      responses:
+        '200':
+          description: Logged out
+          headers:
+            Set-Cookie:
+              description: 'jwt_token=; expires=<past>; Path=/api; HttpOnly; SameSite=None'
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              example:
+                message: Logged out
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/election/active-period:
+    get:
+      tags: [Election (Active)]
+      summary: Get active election period
+      security: []
+      responses:
+        '200':
+          description: Active election period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ElectionPeriod'
+        '409':
+          description: No active election period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/election/active-period/schedule:
+    get:
+      tags: [Election (Active)]
+      summary: Get voting schedule for the authenticated student's faculty
+      description: Returns the voting time window for the student's faculty within the active election period.
+      responses:
+        '200':
+          description: Voting schedule for the student's faculty
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ElectionSchedule'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: No schedule found for the student's faculty
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: No active election period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/election/active-period/categories:
+    get:
+      tags: [Election (Active)]
+      summary: List categories of active period (scoped to caller)
+      parameters:
+        - in: query
+          name: type
+          required: false
+          schema:
+            $ref: '#/components/schemas/ElectionCategoryType'
+          description: Filter categories by type
+      responses:
+        '200':
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ElectionCategory'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: No active election period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/election/active-period/categories/{type}/candidates:
+    get:
+      tags: [Election (Active)]
+      summary: List candidates of an active category by type
+      parameters:
+        - $ref: '#/components/parameters/CategoryTypePath'
+      responses:
+        '200':
+          description: List of candidates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CandidateWithMembers'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: No active election period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/election/active-period/votes:
+    post:
+      tags: [Election (Active)]
+      summary: Cast votes for the active election period
+      description: Submits a batch of votes (one per category) for the authenticated student. All categories scoped to the student must be voted on in the same request.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoteRequest'
+      responses:
+        '200':
+          description: Votes recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+              example:
+                message: success
+        '400':
+          description: Invalid vote payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                invalidVotesCount:
+                  value:
+                    error: invalid votes count
+                duplicateCategory:
+                  value:
+                    error: duplicate category in votes
+                invalidCategoryId:
+                  value:
+                    error: there is invalid category id
+                invalidCandidateId:
+                  value:
+                    error: there is invalid candidate id
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Conflict - voting not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                noActivePeriod:
+                  value:
+                    error: no active election period
+                notEligible:
+                  value:
+                    error: student is not eligible to vote
+                alreadyVoted:
+                  value:
+                    error: student has already voted in this election period
+                scheduleNotOpen:
+                  value:
+                    error: voting is not open for your faculty
+                alreadyVotedCategory:
+                  value:
+                    error: already voted in this category
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT via Authorization header or HttpOnly cookie (jwt_token). The cookie is automatically read by middleware when no Authorization header is present.
+
+  parameters:
+    CategoryTypePath:
+      name: type
+      in: path
+      required: true
+      description: Category type (lowercase). `faculty` maps to `FACULTY_GOVERNOR` scoped to the student's faculty.
+      schema:
+        type: string
+        enum: [president, dpm, faculty]
+
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    UnprocessableEntity:
+      description: Validation Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+
+    ValidationError:
+      type: object
+      properties:
+        message:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+
+    PeriodStatus:
+      type: string
+      enum: [DRAFT, VOTING, DONE]
+
+    ElectionCategoryType:
+      type: string
+      enum: [PRESIDENT, DPM, FACULTY_GOVERNOR]
+
+    CandidateRole:
+      type: string
+      enum: [KETUA, WAKIL, INDIVIDUAL]
+
+    LoginRequestStudent:
+      type: object
+      required: [identifier, password]
+      properties:
+        identifier:
+          type: string
+          maxLength: 255
+          description: Student email or NIM
+        password:
+          type: string
+
+    ElectionPeriod:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        year:
+          type: integer
+        theme_config:
+          type: object
+          additionalProperties: true
+          nullable: true
+        status:
+          $ref: '#/components/schemas/PeriodStatus'
+        created_by:
+          type: string
+          format: uuid
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ElectionCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        period_id:
+          type: string
+          format: uuid
+        scope_faculty_id:
+          type: string
+          format: uuid
+          nullable: true
+        type:
+          $ref: '#/components/schemas/ElectionCategoryType'
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        max_winners:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ElectionSchedule:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        period_id:
+          type: string
+          format: uuid
+        scope_faculty_id:
+          type: string
+          format: uuid
+        vote_start_at:
+          type: string
+          format: date-time
+        vote_end_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    Candidate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        category_id:
+          type: string
+          format: uuid
+        is_empty_box:
+          type: boolean
+          description: Whether this candidate represents the "empty box" (kotak kosong) option.
+        is_individual:
+          type: boolean
+          description: Whether this candidate runs individually (single member) rather than as a pair.
+        number:
+          type: integer
+        vision:
+          type: string
+        mission:
+          type: string
+        photo_url:
+          type: string
+          nullable: true
+        photo_url_portrait:
+          type: string
+          nullable: true
+          description: Portrait photo (9:16 aspect ratio).
+        photo_url_landscape:
+          type: string
+          nullable: true
+          description: Landscape photo (16:9 aspect ratio).
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CandidateMember:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        candidate_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          format: string
+        nim:
+          type: string
+          format: string
+        role:
+          $ref: '#/components/schemas/CandidateRole'
+
+    CandidateWithMembers:
+      allOf:
+        - $ref: '#/components/schemas/Candidate'
+        - type: object
+          properties:
+            members:
+              type: array
+              items:
+                $ref: '#/components/schemas/CandidateMember'
+
+    VoteItem:
+      type: object
+      required: [category_id, candidate_id]
+      properties:
+        category_id:
+          type: string
+          format: uuid
+        candidate_id:
+          type: string
+          format: uuid
+
+    VoteRequest:
+      type: object
+      required: [votes]
+      properties:
+        votes:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/VoteItem'

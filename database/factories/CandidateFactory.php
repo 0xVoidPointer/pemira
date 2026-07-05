@@ -18,6 +18,7 @@ class CandidateFactory extends Factory
     {
         return [
             'category_id' => ElectionCategory::factory(),
+            'is_individual' => false,
             'number' => fake()->numberBetween(1, 10),
             'vision' => fake()->paragraph(3),
             'mission' => implode("\n", [
@@ -27,7 +28,11 @@ class CandidateFactory extends Factory
                 '4. '.fake()->sentence(),
             ]),
             'photo_url' => fake()->imageUrl(640, 480, 'people'),
-            'video_url' => 'https://www.youtube.com/watch?v='.fake()->regexify('[A-Za-z0-9_-]{11}'),
         ];
+    }
+
+    public function individual(): static
+    {
+        return $this->state(fn () => ['is_individual' => true]);
     }
 }

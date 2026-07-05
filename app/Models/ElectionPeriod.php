@@ -4,11 +4,13 @@ namespace App\Models;
 
 use App\Enums\ElectionPeriodStatus;
 use Database\Factories\ElectionPeriodFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ElectionPeriod extends Model
 {
@@ -24,10 +26,6 @@ class ElectionPeriod extends Model
         'name',
         'year',
         'theme_config',
-        'reg_start_at',
-        'reg_end_at',
-        'vote_start_at',
-        'vote_end_at',
         'status',
         'created_by',
     ];
@@ -42,12 +40,19 @@ class ElectionPeriod extends Model
         return [
             'year' => 'integer',
             'theme_config' => 'array',
-            'reg_start_at' => 'datetime',
-            'reg_end_at' => 'datetime',
-            'vote_start_at' => 'datetime',
-            'vote_end_at' => 'datetime',
             'status' => ElectionPeriodStatus::class,
         ];
+    }
+
+    /**
+     * Scope to election periods currently in the voting status.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeVoting(Builder $query): Builder
+    {
+        return $query->where('status', ElectionPeriodStatus::Voting);
     }
 
     /**
@@ -61,6 +66,26 @@ class ElectionPeriod extends Model
     }
 
     /**
+     * All faculty schedules for this election period.
+     *
+     * @return HasMany<ElectionSchedule, $this>
+     */
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(ElectionSchedule::class, 'period_id');
+    }
+
+    /**
+     * Election schedule (One-to-One) — kept for backward compatibility.
+     *
+     * @return HasOne<ElectionSchedule, $this>
+     */
+    public function schedule(): HasOne
+    {
+        return $this->hasOne(ElectionSchedule::class, 'period_id');
+    }
+
+    /**
      * Categories belonging to this election period.
      *
      * @return HasMany<ElectionCategory, $this>
@@ -68,5 +93,15 @@ class ElectionPeriod extends Model
     public function categories(): HasMany
     {
         return $this->hasMany(ElectionCategory::class, 'period_id');
+    }
+
+    /**
+     * Alias for categories() used by implicit route model binding scoping.
+     *
+     * @return HasMany<ElectionCategory, $this>
+     */
+    public function kategoris(): HasMany
+    {
+        return $this->categories();
     }
 }

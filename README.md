@@ -86,6 +86,30 @@ composer test         # phpunit
 bun run vitest        # frontend (kalau ada)
 ```
 
+## Load Testing & Data Seeding
+
+Untuk melakukan simulasi data pemilih berkapasitas besar dan menguji ketahanan sistem (load testing) pada Live Monitoring dashboard:
+
+### 1. Populate Data Pemilihan
+
+Gunakan command Artisan untuk menambahkan data pemilih secara dinamis (append mode):
+
+```bash
+# Menambahkan 1000 pemilih baru (kredensial otomatis disimpan di tests/k6/students.json)
+php artisan app:populate-election-data --students=1000
+
+# Menambahkan 1000 pemilih baru dan langsung mem-populate 200 suara masuk (terdistribusi acak dalam 24 jam terakhir)
+php artisan app:populate-election-data --students=1000 --votes=200
+```
+
+### 2. Jalankan Load Test k6 dengan Docker
+
+Simulasikan proses login dan voting secara massal dan real-time menggunakan k6:
+
+```bash
+docker run --rm -i --network=host -v $(pwd)/tests/k6:/tests grafana/k6 run /tests/vote-simulation.js
+```
+
 ## Stack
 
 - Backend: Laravel 12, Sanctum, SQLite
