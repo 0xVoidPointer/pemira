@@ -48,7 +48,7 @@
     <aside id="sidebar" class="fixed top-0 left-0 z-50 w-64 h-full bg-slate-900 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
         <!-- Logo -->
         <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-700/50">
-            <div class="flex items-center justify-center w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl shadow-lg shadow-indigo-500/20">
+            <div class="flex items-center justify-center w-10 h-10 bg-linear-to-br from-indigo-500 to-purple-600 rounded-xl shadow-lg shadow-indigo-500/20">
                 <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -65,7 +65,7 @@
             <a href="{{ route('admin.dashboard') }}"
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200
                       {{ request()->routeIs('admin.dashboard') ? 'nav-active text-indigo-300' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
                 </svg>
                 Dashboard
@@ -82,7 +82,7 @@
                         class="flex items-center justify-between w-full px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all duration-200
                                {{ request()->routeIs('admin.periode.*') || request()->routeIs('admin.departemen.*') ? 'nav-active text-indigo-300' : '' }}">
                     <span class="flex items-center gap-3">
-                        <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75"/>
                         </svg>
                         Master Data
@@ -99,12 +99,12 @@
                             <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.periode.*') ? 'bg-indigo-400' : 'bg-slate-600' }}"></span>
                             Periode & Jadwal
                         </a>
-                        <a href="{{ route('admin.departemen.index') }}"
-                           class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200
-                                  {{ request()->routeIs('admin.departemen.*') ? 'text-indigo-300 bg-indigo-500/10' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">
-                            <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.departemen.*') ? 'bg-indigo-400' : 'bg-slate-600' }}"></span>
-                            Departemen
-                        </a>
+{{--                        <a href="{{ route('admin.departemen.index') }}"--}}
+{{--                           class="flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all duration-200--}}
+{{--                                  {{ request()->routeIs('admin.departemen.*') ? 'text-indigo-300 bg-indigo-500/10' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}">--}}
+{{--                            <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.departemen.*') ? 'bg-indigo-400' : 'bg-slate-600' }}"></span>--}}
+{{--                            Departemen--}}
+{{--                        </a>--}}
 
                     </div>
                 </div>
