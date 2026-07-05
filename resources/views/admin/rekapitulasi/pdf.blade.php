@@ -75,7 +75,7 @@
     @endforeach
 
     <div class="footer">
-        Dikeluarkan oleh Komisi Pemilihan Umum Raya — {{ now()->format('d F Y H:i') }} WITA
+        Diprint oleh Panitia Pemilihan Umum Raya UDINUS — Data realtime pada {{ Carbon\Carbon::now()->translatedFormat('d F Y H:i') }} WIB
     </div>
 </body>
 </html>
