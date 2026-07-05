@@ -43,6 +43,11 @@ class AnalyticsMetricsService
 
             $total = $candidates->sum(fn (Candidate $c) => (int) ($c->tally?->vote_count ?? 0));
 
+            $nonEmptyCount = $candidates->filter(fn (Candidate $c) => ! $c->is_empty_box)->count();
+            if ($nonEmptyCount >= 2) {
+                $candidates = $candidates->filter(fn (Candidate $c) => ! $c->is_empty_box)->values();
+            }
+
             return [
                 'category' => [
                     'id' => $category->id,

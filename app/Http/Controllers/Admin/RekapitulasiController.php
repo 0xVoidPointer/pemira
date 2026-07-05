@@ -46,6 +46,11 @@ class RekapitulasiController extends Controller
 
                 $total = $candidates->sum(fn (Candidate $c) => (int) ($c->tally?->vote_count ?? 0));
 
+                $nonEmptyCount = $candidates->filter(fn (Candidate $c) => ! $c->is_empty_box)->count();
+                if ($nonEmptyCount >= 2) {
+                    $candidates = $candidates->filter(fn (Candidate $c) => ! $c->is_empty_box)->values();
+                }
+
                 $categories[] = [
                     'id' => $cat->id,
                     'title' => $cat->title,
@@ -167,6 +172,11 @@ class RekapitulasiController extends Controller
                 ->get();
 
             $total = $candidates->sum(fn (Candidate $c) => (int) ($c->tally?->vote_count ?? 0));
+
+            $nonEmptyCount = $candidates->filter(fn (Candidate $c) => ! $c->is_empty_box)->count();
+            if ($nonEmptyCount >= 2) {
+                $candidates = $candidates->filter(fn (Candidate $c) => ! $c->is_empty_box)->values();
+            }
 
             $result[] = [
                 'id' => $cat->id,
