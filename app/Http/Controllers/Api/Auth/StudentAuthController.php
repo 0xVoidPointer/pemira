@@ -18,7 +18,9 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 
 class StudentAuthController extends Controller
 {
-    public function __construct(private SiadinApiService $siadinApi) {}
+    public function __construct(private SiadinApiService $siadinApi)
+    {
+    }
 
     /**
      * Authenticate a student via SIADIN webservice and issue a JWT via HttpOnly cookie.
@@ -30,7 +32,7 @@ class StudentAuthController extends Controller
 
         $siadinResult = $this->siadinApi->login($identifier, $password);
 
-        if (! $siadinResult['success']) {
+        if (!$siadinResult['success']) {
             $error = $siadinResult['error'] ?? 'Invalid credentials';
 
             if (str_contains($error, 'unavailable') || str_contains($error, 'service error')) {
@@ -43,7 +45,7 @@ class StudentAuthController extends Controller
         // Fetch mini profile from SIADIN
         $profileResult = $this->siadinApi->getMiniProfile($identifier);
 
-        if (! $profileResult['success'] || empty($profileResult['data'])) {
+        if (!$profileResult['success'] || empty($profileResult['data'])) {
             return response()->json(['error' => 'Failed to retrieve student profile'], 500);
         }
 
@@ -54,14 +56,14 @@ class StudentAuthController extends Controller
         $name = $profile['nama'] ?? 'Unknown';
         $facultyCode = explode('.', $nim)[0][0] ?? null;
 
-        if (! $facultyCode) {
+        if (!$facultyCode) {
             return response()->json(['error' => 'Faculty information not available'], 400);
         }
 
         // Lookup faculty by code from API
         $faculty = Faculty::find($facultyCode);
 
-        if (! $faculty) {
+        if (!$faculty) {
             Log::warning('Faculty not found for code from SIADIN', ['faculty_code' => $facultyCode, 'nim' => $nim]);
 
             return response()->json(['error' => 'Faculty not recognized'], 400);
@@ -70,14 +72,14 @@ class StudentAuthController extends Controller
         // Check if there's an active voting period
         $activePeriod = ElectionPeriod::query()->scopes(['voting'])->first();
 
-        if (! $activePeriod) {
+        if (!$activePeriod) {
             throw new ConflictHttpException('tidak ada periode aktif');
         }
 
         // Check if already voted
         $hasVoted = Ballot::query()
             ->where('voter_nim', $nim)
-            ->whereHas('category', fn (Builder $query) => $query->where('period_id', $activePeriod->id))
+            ->whereHas('category', fn(Builder $query) => $query->where('period_id', $activePeriod->id))
             ->exists();
 
         if ($hasVoted) {
@@ -98,13 +100,10 @@ class StudentAuthController extends Controller
 
         return response()
             ->json([
-                'message' => 'Authenticated',
-                'student' => [
-                    'nim' => $nim,
-                    'name' => $name,
-                    'faculty_code' => $facultyCode,
-                    'faculty_name' => $faculty->nama,
-                ],
+                'nim' => $nim,
+                'name' => $name,
+                'faculty_code' => $facultyCode,
+                'faculty_name' => $faculty->nama,
             ])
             ->withCookie($this->makeAuthCookie($token));
     }
@@ -132,7 +131,7 @@ class StudentAuthController extends Controller
      */
     private function makeAuthCookie(string $token): Cookie
     {
-        $ttlMinutes = (int) config('jwt.ttl', 60);
+        $ttlMinutes = (int)config('jwt.ttl', 60);
 
         return Cookie::create('jwt_token')
             ->withValue($token)
