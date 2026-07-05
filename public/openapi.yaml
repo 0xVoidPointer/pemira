@@ -55,9 +55,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MessageResponse'
-              example:
-                message: Authenticated
+                $ref: '#/components/schemas/LoginStudentResponse'
         '403':
           description: Student not eligible or has already voted
           content:
@@ -356,6 +354,23 @@ components:
       properties:
         message:
           type: string
+
+    LoginStudentResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        student:
+          type: object
+          properties:
+            nim:
+              type: string
+            name:
+              type: string
+            faculty_code:
+              type: string
+            faculty_name:
+              type: string
 
     PeriodStatus:
       type: string
