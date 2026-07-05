@@ -5,7 +5,6 @@ namespace Database\Factories;
 use App\Enums\CandidateMemberRole;
 use App\Models\Candidate;
 use App\Models\CandidateMember;
-use App\Models\Student;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,7 +19,8 @@ class CandidateMemberFactory extends Factory
     {
         return [
             'candidate_id' => Candidate::factory(),
-            'student_id' => Student::factory(),
+            'name' => fake('id_ID')->name(),
+            'nim' => fake()->numerify('A##000###'),
             'role' => CandidateMemberRole::Individual,
         ];
     }

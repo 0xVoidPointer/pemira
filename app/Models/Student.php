@@ -3,57 +3,20 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
-use Database\Factories\StudentFactory;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 
-class Student extends Authenticatable implements JWTSubject
+class Student implements JWTSubject
 {
-    /** @use HasFactory<StudentFactory> */
-    use HasFactory, HasUuids, Notifiable;
+    protected array $attributes;
 
     /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
+     * @param array $attributes
      */
-    protected $fillable = [
-        'faculty_id',
-        'nim',
-        'full_name',
-        'email',
-        'password',
-        'is_eligible',
-        'enrollment_year',
-    ];
-
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
-
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    public function __construct(array $attributes)
     {
-        return [
-            'is_eligible' => 'boolean',
-            'enrollment_year' => 'integer',
-            'password' => 'hashed',
-        ];
+        $this->attributes = $attributes;
     }
 
     /**
@@ -61,7 +24,7 @@ class Student extends Authenticatable implements JWTSubject
      */
     public function getJWTIdentifier(): mixed
     {
-        return $this->getKey();
+        return $this->attributes['nim'];
     }
 
     /**
@@ -74,6 +37,11 @@ class Student extends Authenticatable implements JWTSubject
         return [
             'role' => UserRole::Mahasiswa->value,
         ];
+    }
+
+    public function __get($key)
+    {
+        return $this->attributes[$key] ?? null;
     }
 
     /**

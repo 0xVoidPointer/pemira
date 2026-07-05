@@ -18,10 +18,6 @@ class ElectionPeriodFactory extends Factory
     public function definition(): array
     {
         $year = fake()->unique()->numberBetween(2020, 2099);
-        $regStart = fake()->dateTimeBetween('-1 year', 'now');
-        $regEnd = (clone $regStart)->modify('+14 days');
-        $voteStart = (clone $regEnd)->modify('+1 day');
-        $voteEnd = (clone $voteStart)->modify('+3 days');
 
         return [
             'name' => 'Pemira '.$year,
@@ -32,16 +28,12 @@ class ElectionPeriodFactory extends Factory
                 'logo_url' => fake()->imageUrl(200, 200, 'logo'),
                 'banner_text' => 'Pemilihan Raya Mahasiswa '.$year,
             ],
-            'reg_start_at' => $regStart,
-            'reg_end_at' => $regEnd,
-            'vote_start_at' => $voteStart,
-            'vote_end_at' => $voteEnd,
             'status' => ElectionPeriodStatus::Draft,
             'created_by' => User::factory(),
         ];
     }
 
-    public function voting(): static
+    public function aktif(): static
     {
         return $this->state(fn () => ['status' => ElectionPeriodStatus::Voting]);
     }

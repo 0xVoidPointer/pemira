@@ -1,0 +1,142 @@
+[
+    {
+        "id": "083920dd-adf7-4270-befe-973d2785297b",
+        "nim": "B25000049",
+        "email": "b25000049@student.pemira.test",
+        "faculty_id": "019e6bf7-6ebb-7221-8176-0a7b59886bf6",
+        "full_name": "Krista Ledner"
+    },
+    {
+        "id": "4320bf79-33ee-456f-ac0f-81e8492dbbfd",
+        "nim": "K20000054",
+        "email": "k20000054@student.pemira.test",
+        "faculty_id": "019e6bf7-6ec5-70ed-92bf-f49af0fe8214",
+        "full_name": "Jeanette Bradtke"
+    },
+    {
+        "id": "30722645-4c57-40d0-bdaf-8e34a3b91c96",
+        "nim": "K23000051",
+        "email": "k23000051@student.pemira.test",
+        "faculty_id": "019e6bf7-6ec5-70ed-92bf-f49af0fe8214",
+        "full_name": "Abelardo Larkin II"
+    },
+    {
+        "id": "d4e75254-a6f2-444a-b4d5-5473fd56926e",
+        "nim": "D20000052",
+        "email": "d20000052@student.pemira.test",
+        "faculty_id": "019e6bf7-6ec1-7334-a80b-b0640958acce",
+        "full_name": "Leanna Mills III"
+    },
+    {
+        "id": "8476be2f-ddf4-45b9-97bd-49491d842da2",
+        "nim": "D24000054",
+        "email": "d24000054@student.pemira.test",
+        "faculty_id": "019e6bf7-6ec1-7334-a80b-b0640958acce",
+        "full_name": "Lavonne Hagenes IV"
+    },
+    {
+        "id": "bcaf2208-d2a6-4b84-a437-9a65a36e40c9",
+        "nim": "A22000043",
+        "email": "a22000043@student.pemira.test",
+        "faculty_id": "019e6bf7-6ec9-7360-bf41-34661d1fcbda",
+        "full_name": "Nathan Swaniawski"
+    },
+    {
+        "id": "871aa66a-a946-4d09-a5fc-0ee23d96e3cf",
+        "nim": "E24000042",
+        "email": "e24000042@student.pemira.test",
+        "faculty_id": "019e6bf7-6ea2-7274-895c-cea49dc5f582",
+        "full_name": "Dr. Emmitt Jacobs II"
+    },
+    {
+        "id": "9e90d4fc-6ddb-4550-95ca-b291e9cd6811",
+        "nim": "D19000043",
+        "email": "d19000043@student.pemira.test",
+        "faculty_id": "019e6bf7-6ec1-7334-a80b-b0640958acce",
+        "full_name": "Ted Lebsack"
+    },
+    {
+        "id": "0cbb7bfa-20cc-4b83-b424-b777aec29980",
+        "nim": "B20000055",
+        "email": "b20000055@student.pemira.test",
+        "faculty_id": "019e6bf7-6ebb-7221-8176-0a7b59886bf6",
+        "full_name": "Wilma Torphy"
+    },
+    {
+        "id": "5189df4a-742c-40ee-8732-772c12fb3c94",
+        "nim": "A25000039",
+        "email": "a25000039@student.pemira.test",
+        "faculty_id": "019e6bf7-6ec9-7360-bf41-34661d1fcbda",
+        "full_name": "Dr. Garett Ritchie"
+    },
+    {
+        "id": "1ac16b43-e2ca-46f8-b7ea-163f0041ffb0",
+        "nim": "E25000052",
+        "email": "e25000052@student.pemira.test",
+        "faculty_id": "019e6bf7-6ea2-7274-895c-cea49dc5f582",
+        "full_name": "Emelie Eichmann DDS"
+    },
+    {
+        "id": "262ab6c2-deb1-4234-bc34-a95823d48023",
+        "nim": "A24000045",
+        "email": "a24000045@student.pemira.test",
+        "faculty_id": "019e6bf7-6ec9-7360-bf41-34661d1fcbda",
+        "full_name": "Marlen Hirthe"
+    },
+    {
+        "id": "956ad1ea-8ed1-474e-8934-b368dbfa3314",
+        "nim": "A23000040",
+        "email": "a23000040@student.pemira.test",
+        "faculty_id": "019e6bf7-6ec9-7360-bf41-34661d1fcbda",
+        "full_name": "Russel Considine"
+    },
+    {
+        "id": "3c66976d-44e6-468d-8a52-cace22452a7f",
+        "nim": "A21000049",
+        "email": "a21000049@student.pemira.test",
+        "faculty_id": "019e6bf7-6ec9-7360-bf41-34661d1fcbda",
+        "full_name": "Rosemary Wiza"
+    },
+    {
+        "id": "9f7d9703-d9a7-4dce-a8ea-3ea1cc07c4cc",
+        "nim": "B18000058",
+        "email": "b18000058@student.pemira.test",
+        "faculty_id": "019e6bf7-6ebb-7221-8176-0a7b59886bf6",
+        "full_name": "Prof. Mervin Collins"
+    },
+    {
+        "id": "f46b1584-d946-4d60-a808-fd145b9493f6",
+        "nim": "B23000050",
+        "email": "b23000050@student.pemira.test",
+        "faculty_id": "019e6bf7-6ebb-7221-8176-0a7b59886bf6",
+        "full_name": "Carolyn Keebler"
+    },
+    {
+        "id": "bc4e6624-5f39-4dd5-86b5-cc6eab716806",
+        "nim": "K20000039",
+        "email": "k20000039@student.pemira.test",
+        "faculty_id": "019e6bf7-6ec5-70ed-92bf-f49af0fe8214",
+        "full_name": "Travis Heathcote"
+    },
+    {
+        "id": "ba669e01-9579-486b-b8f8-3834a37fc2a8",
+        "nim": "E19000060",
+        "email": "e19000060@student.pemira.test",
+        "faculty_id": "019e6bf7-6ea2-7274-895c-cea49dc5f582",
+        "full_name": "Maximillia Hermiston"
+    },
+    {
+        "id": "59808a8b-db01-42df-bf97-170a806e011e",
+        "nim": "K25000053",
+        "email": "k25000053@student.pemira.test",
+        "faculty_id": "019e6bf7-6ec5-70ed-92bf-f49af0fe8214",
+        "full_name": "Anthony Collins"
+    },
+    {
+        "id": "0c7ec15d-623c-4262-840a-075fc4a40cdf",
+        "nim": "E23000053",
+        "email": "e23000053@student.pemira.test",
+        "faculty_id": "019e6bf7-6ea2-7274-895c-cea49dc5f582",
+        "full_name": "Wilber Jenkins"
+    }
+]

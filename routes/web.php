@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('entry');
+    return 'Hai this is developer';
 });
 
 Route::get('/docs', fn () => view('openapi'));

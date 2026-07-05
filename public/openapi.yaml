@@ -46,37 +46,78 @@ paths:
               $ref: '#/components/schemas/LoginRequestStudent'
       responses:
         '200':
-          description: Login success
+          description: Login success (JWT set via HttpOnly cookie)
+          headers:
+            Set-Cookie:
+              description: 'jwt_token=<JWT>; Path=/api; HttpOnly; SameSite=None (Secure in production)'
+              schema:
+                type: string
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LoginResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
+                $ref: '#/components/schemas/MessageResponse'
+              example:
+                message: Authenticated
+        '403':
+          description: Student not eligible or has already voted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                notEligible:
+                  value:
+                    error: Student is not eligible to vote
+                alreadyVoted:
+                  value:
+                    error: Student has already voted
+        '409':
+          description: No active election period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: tidak ada periode aktif
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Invalid credentials
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
 
   /api/student/auth/verify:
     get:
       tags: [Auth]
-      summary: Verify student JWT
+      summary: Verify student JWT (via cookie or bearer token)
       responses:
         '200':
-          description: Token is valid
+          description: Token is valid (empty response body)
         '401':
           $ref: '#/components/responses/Unauthorized'
 
   /api/student/auth/logout:
     post:
       tags: [Auth]
-      summary: Student logout (invalidate JWT)
+      summary: Student logout (invalidate JWT and clear cookie)
       responses:
         '200':
           description: Logged out
+          headers:
+            Set-Cookie:
+              description: 'jwt_token=; expires=<past>; Path=/api; HttpOnly; SameSite=None'
+              schema:
+                type: string
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/MessageResponse'
+              example:
+                message: Logged out
         '401':
           $ref: '#/components/responses/Unauthorized'
 
@@ -92,6 +133,33 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ElectionPeriod'
+        '409':
+          description: No active election period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/election/active-period/schedule:
+    get:
+      tags: [Election (Active)]
+      summary: Get voting schedule for the authenticated student's faculty
+      description: Returns the voting time window for the student's faculty within the active election period.
+      responses:
+        '200':
+          description: Voting schedule for the student's faculty
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ElectionSchedule'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: No schedule found for the student's faculty
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '409':
           description: No active election period
           content:
@@ -128,12 +196,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
-  /api/election/active-period/categories/{categoryId}/candidates:
+  /api/election/active-period/categories/{type}/candidates:
     get:
       tags: [Election (Active)]
-      summary: List candidates of an active category
+      summary: List candidates of an active category by type
       parameters:
-        - $ref: '#/components/parameters/CategoryIdPath'
+        - $ref: '#/components/parameters/CategoryTypePath'
       responses:
         '200':
           description: List of candidates
@@ -172,16 +240,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MessageResponse'
+              example:
+                message: success
         '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '409':
-          description: No active election period or already voted in a category
+          description: Invalid vote payload
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+              examples:
+                invalidVotesCount:
+                  value:
+                    error: invalid votes count
+                duplicateCategory:
+                  value:
+                    error: duplicate category in votes
+                invalidCategoryId:
+                  value:
+                    error: there is invalid category id
+                invalidCandidateId:
+                  value:
+                    error: there is invalid candidate id
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Conflict - voting not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                noActivePeriod:
+                  value:
+                    error: no active election period
+                notEligible:
+                  value:
+                    error: student is not eligible to vote
+                alreadyVoted:
+                  value:
+                    error: student has already voted in this election period
+                scheduleNotOpen:
+                  value:
+                    error: voting is not open for your faculty
+                alreadyVotedCategory:
+                  value:
+                    error: already voted in this category
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
 
@@ -191,15 +294,17 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+      description: JWT via Authorization header or HttpOnly cookie (jwt_token). The cookie is automatically read by middleware when no Authorization header is present.
 
   parameters:
-    CategoryIdPath:
-      name: categoryId
+    CategoryTypePath:
+      name: type
       in: path
       required: true
+      description: Category type (lowercase). `faculty` maps to `FACULTY_GOVERNOR` scoped to the student's faculty.
       schema:
         type: string
-        format: uuid
+        enum: [president, dpm, faculty]
 
   responses:
     BadRequest:
@@ -275,12 +380,6 @@ components:
         password:
           type: string
 
-    LoginResponse:
-      type: object
-      properties:
-        token:
-          type: string
-
     ElectionPeriod:
       type: object
       properties:
@@ -295,18 +394,6 @@ components:
           type: object
           additionalProperties: true
           nullable: true
-        reg_start_at:
-          type: string
-          format: date-time
-        reg_end_at:
-          type: string
-          format: date-time
-        vote_start_at:
-          type: string
-          format: date-time
-        vote_end_at:
-          type: string
-          format: date-time
         status:
           $ref: '#/components/schemas/PeriodStatus'
         created_by:
@@ -340,16 +427,33 @@ components:
         description:
           type: string
           nullable: true
+        max_winners:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ElectionSchedule:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        period_id:
+          type: string
+          format: uuid
+        scope_faculty_id:
+          type: string
+          format: uuid
         vote_start_at:
           type: string
           format: date-time
-          nullable: true
         vote_end_at:
           type: string
           format: date-time
-          nullable: true
-        max_winners:
-          type: integer
         created_at:
           type: string
           format: date-time
@@ -366,6 +470,12 @@ components:
         category_id:
           type: string
           format: uuid
+        is_empty_box:
+          type: boolean
+          description: Whether this candidate represents the "empty box" (kotak kosong) option.
+        is_individual:
+          type: boolean
+          description: Whether this candidate runs individually (single member) rather than as a pair.
         number:
           type: integer
         vision:
@@ -375,9 +485,14 @@ components:
         photo_url:
           type: string
           nullable: true
-        video_url:
+        photo_url_portrait:
           type: string
           nullable: true
+          description: Portrait photo (9:16 aspect ratio).
+        photo_url_landscape:
+          type: string
+          nullable: true
+          description: Landscape photo (16:9 aspect ratio).
         created_at:
           type: string
           format: date-time
@@ -394,9 +509,12 @@ components:
         candidate_id:
           type: string
           format: uuid
-        student_id:
+        name:
           type: string
-          format: uuid
+          format: string
+        nim:
+          type: string
+          format: string
         role:
           $ref: '#/components/schemas/CandidateRole'
 
@@ -428,5 +546,6 @@ components:
         votes:
           type: array
           minItems: 1
+          maxItems: 10
           items:
             $ref: '#/components/schemas/VoteItem'

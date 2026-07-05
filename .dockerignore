@@ -1,0 +1,63 @@
+# Env files - never bake secrets into image
+.env
+.env.*
+!.env.example
+
+# VCS
+.git
+.gitignore
+.gitattributes
+
+# Dependencies (installed in image)
+node_modules
+vendor
+
+# Build artifacts
+public/build
+public/hot
+
+# Storage runtime
+storage/logs/*
+!storage/logs/.gitignore
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing/*
+storage/app/public/*
+!storage/app/public/.gitignore
+
+# Tests
+tests
+.phpunit.cache
+.phpunit.result.cache
+phpunit.xml
+
+# IDE / OS
+.idea
+.vscode
+.zed
+.fleet
+*.swp
+.DS_Store
+Thumbs.db
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Misc
+README.md
+CHANGELOG.md
+.editorconfig
+.prettierrc*
+.eslintrc*
+eslint.config.*
+.github
+.agents
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'siadin' => [
+        'base_url' => env('SIADIN_API_URL', 'http://api.dinus.ac.id/api/v1/siadin'),
+        'timeout' => env('SIADIN_API_TIMEOUT', 10),
+    ],
+
 ];

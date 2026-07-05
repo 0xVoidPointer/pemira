@@ -2,22 +2,49 @@
 
 namespace App\Models;
 
+use Database\Factories\ElectionScheduleFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ElectionSchedule extends Model
 {
-    use HasUuids;
+    /** @use HasFactory<ElectionScheduleFactory> */
+    use HasFactory, HasUuids;
 
-    protected $casts = [
-        'vote_start_at' => 'datetime',
-        'vote_end_at' => 'datetime',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
+    protected $table = 'election_schedules';
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'period_id',
+        'scope_faculty_code',
+        'vote_start_at',
+        'vote_end_at',
     ];
 
     /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'vote_start_at' => 'datetime',
+            'vote_end_at' => 'datetime',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Election period this schedule belongs to.
+     *
      * @return BelongsTo<ElectionPeriod, $this>
      */
     public function period(): BelongsTo
@@ -26,10 +53,10 @@ class ElectionSchedule extends Model
     }
 
     /**
-     * @return BelongsTo<Faculty, $this>
+     * Faculty this schedule applies to.
      */
-    public function scopeFaculty(): BelongsTo
+    public function faculty(): ?object
     {
-        return $this->belongsTo(Faculty::class, 'scope_faculty_id');
+        return Faculty::find($this->scope_faculty_code);
     }
 }

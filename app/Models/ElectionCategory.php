@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ElectionCategoryType;
 use Database\Factories\ElectionCategoryFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,12 +23,10 @@ class ElectionCategory extends Model
      */
     protected $fillable = [
         'period_id',
-        'scope_faculty_id',
+        'scope_faculty_code',
         'type',
         'title',
         'description',
-        'vote_start_at',
-        'vote_end_at',
         'max_winners',
     ];
 
@@ -40,10 +39,22 @@ class ElectionCategory extends Model
     {
         return [
             'type' => ElectionCategoryType::class,
-            'vote_start_at' => 'datetime',
-            'vote_end_at' => 'datetime',
             'max_winners' => 'integer',
         ];
+    }
+
+    /**
+     * Scope categories visible to a student in the given faculty.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeForFaculty(Builder $query, string $facultyCode): Builder
+    {
+        return $query->where(function (Builder $q) use ($facultyCode) {
+            $q->whereNull('scope_faculty_code')
+                ->orWhere('scope_faculty_code', $facultyCode);
+        });
     }
 
     /**
@@ -58,12 +69,10 @@ class ElectionCategory extends Model
 
     /**
      * Faculty scope (only for FACULTY_GOVERNOR).
-     *
-     * @return BelongsTo<Faculty, $this>
      */
-    public function scopeFaculty(): BelongsTo
+    public function scopeFaculty(): ?object
     {
-        return $this->belongsTo(Faculty::class, 'scope_faculty_id');
+        return Faculty::find($this->scope_faculty_code);
     }
 
     /**
