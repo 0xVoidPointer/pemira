@@ -11,12 +11,12 @@
 
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
     <div>
-        <label for="faculty_id" class="block text-sm font-medium text-gray-700 mb-1.5">Fakultas <span class="text-red-500">*</span></label>
-        <select id="faculty_id" name="faculty_id" required
+        <label for="faculty_code" class="block text-sm font-medium text-gray-700 mb-1.5">Fakultas <span class="text-red-500">*</span></label>
+        <select id="faculty_code" name="faculty_code" required
                 class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white">
             <option value="">Pilih Fakultas</option>
             @foreach($fakultas as $f)
-                <option value="{{ $f->id }}" {{ old('faculty_id', $d?->faculty_id) === $f->id ? 'selected' : '' }}>
+                <option value="{{ $f->code }}" {{ old('faculty_code', $d?->faculty_code) === $f->code ? 'selected' : '' }}>
                     {{ $f->name }} ({{ $f->code }})
                 </option>
             @endforeach

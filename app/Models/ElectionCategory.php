@@ -23,7 +23,7 @@ class ElectionCategory extends Model
      */
     protected $fillable = [
         'period_id',
-        'scope_faculty_id',
+        'scope_faculty_code',
         'type',
         'title',
         'description',
@@ -49,11 +49,11 @@ class ElectionCategory extends Model
      * @param  Builder<self>  $query
      * @return Builder<self>
      */
-    public function scopeForFaculty(Builder $query, string $facultyId): Builder
+    public function scopeForFaculty(Builder $query, string $facultyCode): Builder
     {
-        return $query->where(function (Builder $q) use ($facultyId) {
-            $q->whereNull('scope_faculty_id')
-                ->orWhere('scope_faculty_id', $facultyId);
+        return $query->where(function (Builder $q) use ($facultyCode) {
+            $q->whereNull('scope_faculty_code')
+                ->orWhere('scope_faculty_code', $facultyCode);
         });
     }
 
@@ -69,12 +69,10 @@ class ElectionCategory extends Model
 
     /**
      * Faculty scope (only for FACULTY_GOVERNOR).
-     *
-     * @return BelongsTo<Faculty, $this>
      */
-    public function scopeFaculty(): BelongsTo
+    public function scopeFaculty(): ?object
     {
-        return $this->belongsTo(Faculty::class, 'scope_faculty_id');
+        return Faculty::find($this->scope_faculty_code);
     }
 
     /**

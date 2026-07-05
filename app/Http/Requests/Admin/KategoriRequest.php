@@ -17,7 +17,7 @@ class KategoriRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'scope_faculty_id' => ['nullable', 'exists:faculties,id'],
+            'scope_faculty_code' => ['nullable', 'string'],
             'type' => ['required', 'in:PRESIDENT,DPM,FACULTY_GOVERNOR'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
@@ -31,7 +31,7 @@ class KategoriRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'scope_faculty_id' => 'Fakultas',
+            'scope_faculty_code' => 'Fakultas',
             'type' => 'Tipe Pemilihan',
             'title' => 'Judul',
             'description' => 'Deskripsi',

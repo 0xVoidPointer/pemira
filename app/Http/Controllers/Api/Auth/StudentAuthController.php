@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\StudentLoginRequest;
 use App\Models\Ballot;
 use App\Models\ElectionPeriod;
 use App\Models\Faculty;
+use App\Models\Student;
 use App\Services\SiadinApiService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -51,17 +52,18 @@ class StudentAuthController extends Controller
         // Extract student data
         $nim = $profile['nim'] ?? $identifier;
         $name = $profile['nama'] ?? 'Unknown';
-        $facultyCode = $profile['fakultas'] ?? null;
+        $facultyCode = explode('.', $nim)[0][0] ?? null;
 
         if (! $facultyCode) {
             return response()->json(['error' => 'Faculty information not available'], 400);
         }
 
-        // Lookup faculty by code
-        $faculty = Faculty::where('code', $facultyCode)->first();
+        // Lookup faculty by code from API
+        $faculty = Faculty::find($facultyCode);
 
         if (! $faculty) {
             Log::warning('Faculty not found for code from SIADIN', ['faculty_code' => $facultyCode, 'nim' => $nim]);
+
             return response()->json(['error' => 'Faculty not recognized'], 400);
         }
 
@@ -69,7 +71,7 @@ class StudentAuthController extends Controller
         $activePeriod = ElectionPeriod::query()->scopes(['voting'])->first();
 
         if (! $activePeriod) {
-            throw new ConflictHttpException("tidak ada periode aktif");
+            throw new ConflictHttpException('tidak ada periode aktif');
         }
 
         // Check if already voted
@@ -87,11 +89,12 @@ class StudentAuthController extends Controller
             'nim' => $nim,
             'name' => $name,
             'faculty_code' => $facultyCode,
-            'faculty_id' => $faculty->id,
             'role' => 'mahasiswa',
         ];
 
-        $token = JWTAuth::claims($customClaims)->fromUser(new \stdClass());
+        $student = new Student($customClaims);
+
+        $token = JWTAuth::claims($customClaims)->fromUser($student);
 
         return response()
             ->json(['message' => 'Authenticated'])
@@ -121,7 +124,7 @@ class StudentAuthController extends Controller
      */
     private function makeAuthCookie(string $token): Cookie
     {
-        $ttlMinutes = (int)config('jwt.ttl', 60);
+        $ttlMinutes = (int) config('jwt.ttl', 60);
 
         return Cookie::create('jwt_token')
             ->withValue($token)

@@ -32,7 +32,7 @@ class CastBallotsAction
 
         $eligibleCategoryIds = ElectionCategory::query()
             ->where('period_id', $activePeriod->id)
-            ->forFaculty($voter->facultyId)
+            ->forFaculty($voter->facultyCode)
             ->pluck('id');
 
         if ($eligibleCategoryIds->count() !== count($validated['votes'])) {
@@ -93,7 +93,7 @@ class CastBallotsAction
     {
         $scheduleOpen = ElectionSchedule::query()
             ->where('period_id', $activePeriod->id)
-            ->where('scope_faculty_id', $voter->facultyId)
+            ->where('scope_faculty_code', $voter->facultyCode)
             ->where('vote_start_at', '<=', now())
             ->where('vote_end_at', '>=', now())
             ->exists();

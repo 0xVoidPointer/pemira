@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Candidate;
 use App\Models\ElectionCategory;
 use App\Models\ElectionPeriod;
+use App\Models\Faculty;
 use App\Services\Monitoring\AnalyticsMetricsService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -20,13 +21,13 @@ class RekapitulasiController extends Controller
 
     public function index(Request $request): View
     {
-        $period = ElectionPeriod::with('schedules.faculty')
+        $period = ElectionPeriod::with('schedules')
             ->where('status', ElectionPeriodStatus::Voting)
             ->first();
 
         $categories = [];
         if ($period) {
-            $cats = ElectionCategory::with('candidates.tally', 'scopeFaculty')
+            $cats = ElectionCategory::with('candidates.tally')
                 ->where('period_id', $period->id)
                 ->orderBy('type')
                 ->orderBy('title')
@@ -50,7 +51,7 @@ class RekapitulasiController extends Controller
                         'FACULTY_GOVERNOR' => 'Gubernur Fakultas',
                         default => $cat->type->value,
                     },
-                    'faculty' => $cat->scopeFaculty?->name,
+                    'faculty' => Faculty::find($cat->scope_faculty_code)?->name,
                     'total_votes' => $total,
                     'candidates' => $candidates->map(function (Candidate $c) use ($total) {
                         $votes = (int) ($c->tally?->vote_count ?? 0);
@@ -79,30 +80,30 @@ class RekapitulasiController extends Controller
 
     public function exportPdf(): Response
     {
-        $period = ElectionPeriod::with('schedules.faculty')
+        $period = ElectionPeriod::with('schedules')
             ->where('status', ElectionPeriodStatus::Voting)
             ->firstOrFail();
 
         $categories = $this->buildData($period);
-        $faculties = $period->schedules->map(fn ($s) => $s->faculty->name)->filter()->unique()->values();
+        $faculties = $period->schedules->map(fn ($s) => Faculty::find($s->scope_faculty_code)?->name)->filter()->unique()->values();
 
         $pdf = Pdf::loadView('admin.rekapitulasi.pdf', compact('period', 'categories', 'faculties'));
         $pdf->setPaper('A4', 'landscape');
 
-        $filename = 'rekapitulasi-' . str_replace(' ', '-', $period->name) . '.pdf';
+        $filename = 'rekapitulasi-'.str_replace(' ', '-', $period->name).'.pdf';
 
         return $pdf->download($filename);
     }
 
     public function exportCsv(): StreamedResponse|Response
     {
-        $period = ElectionPeriod::with('schedules.faculty')
+        $period = ElectionPeriod::with('schedules')
             ->where('status', ElectionPeriodStatus::Voting)
             ->firstOrFail();
 
         $categories = $this->buildData($period);
 
-        $filename = 'rekapitulasi-' . str_replace(' ', '-', $period->name) . '.csv';
+        $filename = 'rekapitulasi-'.str_replace(' ', '-', $period->name).'.csv';
 
         $callback = function () use ($categories, $period) {
             $handle = fopen('php://output', 'w');
@@ -124,7 +125,7 @@ class RekapitulasiController extends Controller
                         $c['number'],
                         $c['label'],
                         $c['votes'],
-                        $c['percent'] . '%',
+                        $c['percent'].'%',
                     ]);
                 }
             }
@@ -140,7 +141,7 @@ class RekapitulasiController extends Controller
 
     private function buildData(ElectionPeriod $period): array
     {
-        $cats = ElectionCategory::with('candidates.tally', 'scopeFaculty')
+        $cats = ElectionCategory::with('candidates.tally')
             ->where('period_id', $period->id)
             ->orderBy('type')
             ->orderBy('title')
@@ -166,7 +167,7 @@ class RekapitulasiController extends Controller
                     'FACULTY_GOVERNOR' => 'Gubernur Fakultas',
                     default => $cat->type->value,
                 },
-                'faculty' => $cat->scopeFaculty?->name,
+                'faculty' => Faculty::find($cat->scope_faculty_code)?->name,
                 'total_votes' => $total,
                 'candidates' => $candidates->map(function (Candidate $c) use ($total) {
                     $votes = (int) ($c->tally?->vote_count ?? 0);

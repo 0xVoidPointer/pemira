@@ -84,7 +84,7 @@
             <div class="bg-white rounded-xl border border-gray-200/60 shadow-sm p-5">
                 <h3 class="text-sm font-semibold text-gray-700 mb-3">Partisipasi per Fakultas</h3>
                 <div class="space-y-2 max-h-64 overflow-y-auto">
-                    <template x-for="fac in (data?.turnout_by_faculty ?? [])" :key="fac.faculty_id">
+                    <template x-for="fac in (data?.turnout_by_faculty ?? [])" :key="fac.faculty_code">
                         <div>
                             <div class="flex justify-between text-xs mb-1">
                                 <span class="text-gray-700 font-medium" x-text="fac.code"></span>

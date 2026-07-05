@@ -88,7 +88,7 @@ class AnalyticsController extends Controller
             if ($facultyCategoryId === '') {
                 return ElectionCategory::where('period_id', $period->id)
                     ->where('type', $type)
-                    ->whereNotNull('scope_faculty_id')
+                    ->whereNotNull('scope_faculty_code')
                     ->orderBy('id')
                     ->first();
             }

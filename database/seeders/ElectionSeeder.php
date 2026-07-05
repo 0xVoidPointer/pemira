@@ -58,7 +58,7 @@ class ElectionSeeder extends Seeder
 
         foreach ($faculties as $faculty) {
             $facultyCategory = ElectionCategory::factory()
-                ->facultyGovernor($faculty)
+                ->facultyGovernor($faculty->code)
                 ->create([
                     'period_id' => $period->id,
                     'title' => "Gubernur {$faculty->code} 2026",
@@ -129,7 +129,7 @@ class ElectionSeeder extends Seeder
     /**
      * Generate a NIM following the pattern: {FACULTY_CODE}{YY}{SEQUENCE}
      */
-    private function generateNim(Faculty $faculty): string
+    private function generateNim(object $faculty): string
     {
         $year = fake()->numberBetween(2018, 2025);
         $seq = fake()->numberBetween(1, 999999);

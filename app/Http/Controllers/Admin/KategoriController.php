@@ -16,7 +16,6 @@ class KategoriController extends Controller
     public function index(ElectionPeriod $periode): View
     {
         $kategoris = $periode->categories()
-            ->with('scopeFaculty')
             ->orderByDesc('created_at')
             ->paginate(10);
 
@@ -25,7 +24,7 @@ class KategoriController extends Controller
 
     public function create(ElectionPeriod $periode): View
     {
-        $fakultas = Faculty::orderBy('name')->get();
+        $fakultas = Faculty::all()->sortBy('name');
 
         return view('admin.kategori.create', compact('periode', 'fakultas'));
     }
@@ -49,7 +48,7 @@ class KategoriController extends Controller
 
     public function edit(ElectionPeriod $periode, ElectionCategory $kategori): View
     {
-        $fakultas = Faculty::orderBy('name')->get();
+        $fakultas = Faculty::all()->sortBy('name');
 
         return view('admin.kategori.edit', compact('periode', 'kategori', 'fakultas'));
     }

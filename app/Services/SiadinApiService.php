@@ -23,8 +23,6 @@ class SiadinApiService
     /**
      * Authenticate a student with NIM and password via SIADIN API.
      *
-     * @param  string  $nim
-     * @param  string  $password
      * @return array{success: bool, data?: array{access_token: string, refresh_token: string}, error?: string}
      */
     public function login(string $nim, string $password): array
@@ -61,7 +59,6 @@ class SiadinApiService
      * Fetch the student's mini profile using a valid access token.
      * Automatically attempts token refresh on 401.
      *
-     * @param  string  $nim
      * @return array{success: bool, data?: array, error?: string}
      */
     public function getMiniProfile(string $nim): array
@@ -110,9 +107,6 @@ class SiadinApiService
 
     /**
      * Refresh the SIADIN access token using the stored refresh token.
-     *
-     * @param  string  $nim
-     * @return bool
      */
     public function refreshToken(string $nim): bool
     {
@@ -159,7 +153,6 @@ class SiadinApiService
     /**
      * Cache SIADIN tokens for a student (TTL: 23 hours as preventive measure).
      *
-     * @param  string  $nim
      * @param  array{access_token?: string, refresh_token?: string}  $data
      */
     private function cacheTokens(string $nim, array $data): void

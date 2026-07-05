@@ -26,7 +26,6 @@
                         <th class="text-left px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Judul</th>
                         <th class="text-left px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Tipe</th>
                         <th class="text-left px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Fakultas</th>
-                        <th class="text-left px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Maks. Pemenang</th>
                         <th class="text-right px-6 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Aksi</th>
                     </tr>
                 </thead>
@@ -46,8 +45,7 @@
                                     {{ $k->type->value }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-gray-600">{{ $k->scopeFaculty?->name ?? 'Semua' }}</td>
-                            <td class="px-6 py-4 text-gray-600">{{ $k->max_winners }}</td>
+                            <td class="px-6 py-4 text-gray-600">{{ $k->scope_faculty_code ? \App\Models\Faculty::find($k->scope_faculty_code)?->name ?? $k->scope_faculty_code : 'Semua' }}</td>
                             <td class="px-6 py-4 text-right">
                                 <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('admin.periode.kategori.edit', [$periode, $k]) }}" class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all" title="Edit">

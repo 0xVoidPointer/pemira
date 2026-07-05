@@ -5,12 +5,12 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CalonController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DepartemenController;
-use App\Http\Controllers\Admin\FakultasController;
 use App\Http\Controllers\Admin\InformasiController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\MonitoringController;
 use App\Http\Controllers\Admin\PeriodeController;
+use App\Http\Controllers\Admin\RekapitulasiController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,9 +41,6 @@ Route::middleware('admin')->group(function () {
     // Master Data — Periode & Election Schedules
     Route::resource('periode', PeriodeController::class)->except(['show']);
 
-    // Master Data — Fakultas / Wilayah Pemilihan
-    Route::resource('fakultas', FakultasController::class)->except(['show']);
-
     // Master Data — Departemen
     Route::resource('departemen', DepartemenController::class)
         ->except(['show'])
@@ -69,9 +66,9 @@ Route::middleware('admin')->group(function () {
 
     // Rekapitulasi
     Route::prefix('rekapitulasi')->name('rekapitulasi.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Admin\RekapitulasiController::class, 'index'])->name('index');
-        Route::get('pdf', [\App\Http\Controllers\Admin\RekapitulasiController::class, 'exportPdf'])->name('pdf');
-        Route::get('csv', [\App\Http\Controllers\Admin\RekapitulasiController::class, 'exportCsv'])->name('csv');
+        Route::get('/', [RekapitulasiController::class, 'index'])->name('index');
+        Route::get('pdf', [RekapitulasiController::class, 'exportPdf'])->name('pdf');
+        Route::get('csv', [RekapitulasiController::class, 'exportCsv'])->name('csv');
     });
 
     // Pemantauan & Analitik

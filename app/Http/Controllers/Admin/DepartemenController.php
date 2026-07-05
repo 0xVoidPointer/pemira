@@ -23,7 +23,7 @@ class DepartemenController extends Controller
 
     public function create(): View
     {
-        $fakultas = Faculty::where('is_active', true)->orderBy('name')->get();
+        $fakultas = Faculty::all()->sortBy('name');
 
         return view('admin.departemen.create', compact('fakultas'));
     }
@@ -43,7 +43,7 @@ class DepartemenController extends Controller
 
     public function edit(Department $departemen): View
     {
-        $fakultas = Faculty::where('is_active', true)->orderBy('name')->get();
+        $fakultas = Faculty::all()->sortBy('name');
 
         return view('admin.departemen.edit', compact('departemen', 'fakultas'));
     }

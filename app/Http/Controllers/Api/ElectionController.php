@@ -5,10 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Actions\Election\CastBallotsAction;
 use App\DataTransferObjects\AuthenticatedVoter;
 use App\Enums\ElectionCategoryType;
-use App\Models\Ballot;
-use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Election\VoteRequest;
+use App\Models\Ballot;
 use App\Models\Candidate;
 use App\Models\ElectionCategory;
 use App\Models\ElectionPeriod;
@@ -38,7 +37,7 @@ class ElectionController extends Controller
             ->where('period_id', $activePeriod->id);
 
         if ($voter !== null) {
-            $builder->forFaculty($voter->facultyId);
+            $builder->forFaculty($voter->facultyCode);
         }
 
         $builder->when(
@@ -55,17 +54,18 @@ class ElectionController extends Controller
             END ASC
         ");
 
-        $facultyId = $voter?->facultyId ?? 'guest';
+        $facultyCode = $voter?->facultyCode ?? 'guest';
         $type = $request->filled('type') ? $request->string('type')->toString() : 'all';
-        $cacheKey = "api:period:{$activePeriod->id}:faculty:{$facultyId}:categories:type:{$type}";
+        $cacheKey = "api:period:{$activePeriod->id}:faculty:{$facultyCode}:categories:type:{$type}";
 
         return response()->json(Cache::remember($cacheKey, 300, fn () => $builder->get()));
     }
 
     public function activePeriodCandidates(string $type): JsonResponse
     {
-        if (ElectionCategoryType::fromRoutes($type) === null)
+        if (ElectionCategoryType::fromRoutes($type) === null) {
             throw new NotFoundHttpException('election category not found');
+        }
 
         $activePeriod = $this->getActivePeriod();
 
@@ -83,7 +83,7 @@ class ElectionController extends Controller
             ->where('type', $categoryType)
             ->when(
                 $categoryType === ElectionCategoryType::FacultyGovernor,
-                fn (Builder $query) => $query->forFaculty($voter->facultyId),
+                fn (Builder $query) => $query->forFaculty($voter->facultyCode),
             )
             ->first();
 
@@ -91,7 +91,7 @@ class ElectionController extends Controller
             throw new NotFoundHttpException('election category not found');
         }
 
-        $cacheKey = "api:period:{$activePeriod->id}:faculty:{$voter->facultyId}:candidates:type:{$categoryType->value}";
+        $cacheKey = "api:period:{$activePeriod->id}:faculty:{$voter->facultyCode}:candidates:type:{$categoryType->value}";
 
         $candidates = Cache::remember($cacheKey, 300, function () use ($category) {
             $candidates = Candidate::with('members')
@@ -121,8 +121,9 @@ class ElectionController extends Controller
             ->whereHas('category', fn (Builder $query) => $query->where('period_id', $activePeriod->id))
             ->exists();
 
-        if ($hasVoted)
+        if ($hasVoted) {
             throw new ConflictHttpException('student has already voted in this election period');
+        }
 
         $castBallots->execute($voter, $activePeriod, $request->validated(), $request);
 
@@ -135,11 +136,11 @@ class ElectionController extends Controller
 
         $voter = $this->authenticatedVoter(required: true);
 
-        $cacheKey = "api:period:{$activePeriod->id}:faculty:{$voter->facultyId}:schedule";
+        $cacheKey = "api:period:{$activePeriod->id}:faculty:{$voter->facultyCode}:schedule";
 
         $schedule = Cache::remember($cacheKey, 60, fn () => ElectionSchedule::query()
             ->where('period_id', $activePeriod->id)
-            ->where('scope_faculty_id', $voter->facultyId)
+            ->where('scope_faculty_code', $voter->facultyCode)
             ->first());
 
         if (! $schedule) {

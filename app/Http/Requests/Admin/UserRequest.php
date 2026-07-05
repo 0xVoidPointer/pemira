@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Enums\UserRole;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -11,13 +13,13 @@ class UserRequest extends FormRequest
     {
         $user = $this->user('admin');
 
-        if (!$user) {
+        if (! $user) {
             return false;
         }
 
         // Check policy based on route action
         return match ($this->route()->getActionMethod()) {
-            'store' => $user->can('create', \App\Models\User::class),
+            'store' => $user->can('create', User::class),
             'update' => $user->can('update', $this->route('user')),
             'destroy' => $user->can('delete', $this->route('user')),
             default => true,
@@ -35,7 +37,7 @@ class UserRequest extends FormRequest
 
         // Determine allowed roles based on current user's role
         $allowedRoles = [];
-        if ($currentUser && $currentUser->role === \App\Enums\UserRole::SuperAdmin) {
+        if ($currentUser && $currentUser->role === UserRole::SuperAdmin) {
             $allowedRoles = ['ADMIN', 'SUPER_ADMIN'];
         }
 

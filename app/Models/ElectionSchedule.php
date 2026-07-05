@@ -22,7 +22,7 @@ class ElectionSchedule extends Model
      */
     protected $fillable = [
         'period_id',
-        'scope_faculty_id',
+        'scope_faculty_code',
         'vote_start_at',
         'vote_end_at',
     ];
@@ -54,11 +54,9 @@ class ElectionSchedule extends Model
 
     /**
      * Faculty this schedule applies to.
-     *
-     * @return BelongsTo<Faculty, $this>
      */
-    public function faculty(): BelongsTo
+    public function faculty(): ?object
     {
-        return $this->belongsTo(Faculty::class, 'scope_faculty_id');
+        return Faculty::find($this->scope_faculty_code);
     }
 }

@@ -38,7 +38,7 @@
                             <td class="px-6 py-4 text-gray-600">
                                 <span class="inline-flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
-                                    {{ $d->faculty->name ?? '-' }}
+                                    {{ \App\Models\Faculty::find($d->faculty_code)?->name ?? $d->faculty_code }}
                                 </span>
                             </td>
                             <td class="px-6 py-4">

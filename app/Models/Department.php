@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Department extends Model
 {
@@ -16,7 +15,7 @@ class Department extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'faculty_id',
+        'faculty_code',
         'name',
         'is_active',
     ];
@@ -35,11 +34,9 @@ class Department extends Model
 
     /**
      * Faculty this department belongs to.
-     *
-     * @return BelongsTo<Faculty, $this>
      */
-    public function faculty(): BelongsTo
+    public function faculty(): ?object
     {
-        return $this->belongsTo(Faculty::class);
+        return Faculty::find($this->faculty_code);
     }
 }

@@ -4,7 +4,6 @@ namespace Database\Factories;
 
 use App\Models\ElectionPeriod;
 use App\Models\ElectionSchedule;
-use App\Models\Faculty;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -21,7 +20,7 @@ class ElectionScheduleFactory extends Factory
 
         return [
             'period_id' => ElectionPeriod::factory(),
-            'scope_faculty_id' => Faculty::factory(),
+            'scope_faculty_code' => strtoupper(fake()->randomLetter()),
             'vote_start_at' => $start,
             'vote_end_at' => $start->copy()->addDay(),
         ];

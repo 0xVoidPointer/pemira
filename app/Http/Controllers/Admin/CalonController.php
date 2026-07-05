@@ -11,6 +11,7 @@ use App\Models\Candidate;
 use App\Models\CandidateMember;
 use App\Models\ElectionCategory;
 use App\Models\ElectionPeriod;
+use App\Models\Faculty;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -71,7 +72,7 @@ class CalonController extends Controller
 
         if ($selectedPeriod) {
             $categories = $selectedPeriod->categories()
-                ->with('scopeFaculty')
+                ->scopes(['faculty'])
                 ->get()
                 ->sortBy(function (ElectionCategory $category) {
                     $typeOrder = match ($category->type) {
@@ -80,7 +81,7 @@ class CalonController extends Controller
                         ElectionCategoryType::FacultyGovernor => 2,
                     };
 
-                    $facultyName = $category->scopeFaculty?->name ?? '';
+                    $facultyName = Faculty::find($category->scope_faculty_code)?->name ?? '';
 
                     return $typeOrder.'_'.$facultyName;
                 })
@@ -91,7 +92,7 @@ class CalonController extends Controller
                 : $categories->first();
 
             if ($activeCategory) {
-                $calons = Candidate::with(['category.scopeFaculty', 'members'])
+                $calons = Candidate::with(['category', 'members'])
                     ->where('category_id', $activeCategory->id)
                     ->where('is_empty_box', false)
                     ->orderBy('number')
@@ -116,11 +117,11 @@ class CalonController extends Controller
         $period = null;
 
         if ($request->filled('period')) {
-            $period = ElectionPeriod::find($request->query('period'));
+            $period = ElectionPeriod::query()->find($request->query('period'));
         }
 
         if (! $period) {
-            $period = ElectionPeriod::where('status', ElectionPeriodStatus::Draft)->first();
+            $period = ElectionPeriod::query()->where('status', ElectionPeriodStatus::Draft)->first();
         }
 
         if (! $period) {
@@ -131,7 +132,7 @@ class CalonController extends Controller
             abort(403, 'Periode ini tidak dalam status Draft.');
         }
 
-        $categories = $period->categories()->with('scopeFaculty')->get();
+        $categories = $period->categories()->scopes(['faculty'])->get();
 
         return view('admin.calon.create', compact('categories', 'period'));
     }
@@ -143,18 +144,18 @@ class CalonController extends Controller
         $period = null;
 
         if ($request->filled('period')) {
-            $period = ElectionPeriod::find($request->query('period'));
+            $period = ElectionPeriod::query()->find($request->query('period'));
         }
 
         if (! $period) {
-            $period = ElectionPeriod::where('status', ElectionPeriodStatus::Draft)->first();
+            $period = ElectionPeriod::query()->where('status', ElectionPeriodStatus::Draft)->first();
         }
 
         if (! $period || $period->status !== ElectionPeriodStatus::Draft) {
             abort(403, 'Tidak ada periode Draft yang tersedia.');
         }
 
-        $category = ElectionCategory::findOrFail($data['category_id']);
+        $category = ElectionCategory::query()->findOrFail($data['category_id']);
 
         if ($category->period_id !== $period->id) {
             abort(403, 'Kategori tidak termasuk dalam periode Draft.');
@@ -179,7 +180,7 @@ class CalonController extends Controller
                 $photoLandscapeUrl = $request->file('photo_landscape')->store('candidates', 'public');
             }
 
-            $candidate = Candidate::create([
+            $candidate = Candidate::query()->create([
                 'category_id' => $data['category_id'],
                 'number' => $data['number'],
                 'vision' => $data['vision'],
@@ -191,7 +192,7 @@ class CalonController extends Controller
 
             // Create candidate members
             foreach ($data['members'] as $member) {
-                CandidateMember::create([
+                CandidateMember::query()->create([
                     'candidate_id' => $candidate->id,
                     'name' => $member['name'],
                     'nim' => $member['nim'],
@@ -213,13 +214,13 @@ class CalonController extends Controller
 
     public function edit(Request $request, Candidate $calon): View
     {
-        $calon->load(['category.scopeFaculty', 'members', 'tally']);
+        $calon->load(['category', 'members', 'tally']);
         $this->ensureNoVotesCast($calon);
 
         $period = null;
 
         if ($request->filled('period')) {
-            $period = ElectionPeriod::find($request->query('period'));
+            $period = ElectionPeriod::query()->find($request->query('period'));
         }
 
         if (! $period) {
@@ -230,7 +231,7 @@ class CalonController extends Controller
             abort(403, 'Periode tidak dalam status Draft.');
         }
 
-        $categories = $period->categories()->with('scopeFaculty')->get();
+        $categories = $period->categories()->scopes(['faculty'])->get();
 
         return view('admin.calon.edit', compact('calon', 'categories', 'period'));
     }

@@ -2,60 +2,77 @@
 
 namespace App\Models;
 
-use Database\Factories\FacultyFactory;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 
-class Faculty extends Model
+class Faculty
 {
-    /** @use HasFactory<FacultyFactory> */
-    use HasFactory, HasUuids;
-
-    public $timestamps = false;
+    private const API_URL = 'https://api.dinus.ac.id/api/v1/portal/list-fakultas';
 
     /**
-     * The attributes that are mass assignable.
+     * Fetch all faculties from the external API (cached for 1 day).
      *
-     * @var list<string>
+     * @return Collection<int, object{id: string, code: string, name: string}>
      */
-    protected $fillable = [
-        'code',
-        'name',
-        'is_active',
-    ];
-
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    public static function all(): Collection
     {
-        return [
-            'is_active' => 'boolean',
-            'created_at' => 'datetime',
-        ];
+        return Cache::remember('faculties_all', Carbon::now()->addDay(), function () {
+            $response = Http::get(self::API_URL)->json('data', []);
+
+            return collect($response)->map(fn (array $item) => (object) [
+                'id' => $item['id'],
+                'code' => $item['id'],
+                'name' => $item['nama'],
+            ]);
+        });
     }
 
     /**
-     * Departments within this faculty.
-     *
-     * @return HasMany<Department, $this>
+     * Find a faculty by its single-letter code.
      */
-    public function departments(): HasMany
+    public static function find(?string $code): ?object
     {
-        return $this->hasMany(Department::class);
+        return static::all()->where('id', $code)->first() ?? null;
     }
 
     /**
-     * Faculty-scoped election categories.
+     * Filter faculties by a column/value pair.
      *
-     * @return HasMany<ElectionCategory, $this>
+     * @return Collection<int, object{id: string, code: string, name: string}>
      */
-    public function electionCategories(): HasMany
+    public static function where(string $column, string $value): Collection
     {
-        return $this->hasMany(ElectionCategory::class, 'scope_faculty_id');
+        return static::all()->filter(fn (object $f) => $f->{$column} === $value)->values();
+    }
+
+    /**
+     * Pluck a single column (or keyed column) from all faculties.
+     *
+     * @return Collection<int|string, string>
+     */
+    public static function pluck(string $column, ?string $key = null): Collection
+    {
+        $items = static::all();
+
+        if ($key === null) {
+            return $items->pluck($column);
+        }
+
+        return $items->mapWithKeys(fn (object $f) => [$f->{$key} => $f->{$column}]);
+    }
+
+    /**
+     * Resolve faculty from a NIM string.
+     *
+     * NIM format: {faculty_code}{YY}{sequence}
+     * The first character maps to faculty id/code.
+     */
+    public static function resolveFromNim(string $nim): ?object
+    {
+        $code = strtoupper(substr($nim, 0, 1));
+
+        return static::find($code);
     }
 }

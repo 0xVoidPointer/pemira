@@ -20,7 +20,7 @@
                 <option value="">Pilih Kategori</option>
                 @foreach($categories as $cat)
                     <option value="{{ $cat->id }}" {{ old('category_id', $c?->category_id) === $cat->id ? 'selected' : '' }}>
-                        {{ $cat->title }} ({{ $cat->scopeFaculty?->name ?? 'Universitas' }})
+                        {{ $cat->title }} ({{ $cat->scope_faculty_code ? \App\Models\Faculty::find($cat->scope_faculty_code)?->name ?? $cat->scope_faculty_code : 'Universitas' }})
                     </option>
                 @endforeach
             </select>
@@ -118,7 +118,7 @@
                                placeholder="Nama lengkap">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1.5">NIM/NPM <span class="text-red-500">*</span></label>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">NIM <span class="text-red-500">*</span></label>
                         <input type="text" name="members[{{ $i }}][nim]" value="{{ $member['nim'] ?? '' }}" required maxlength="20"
                                class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow"
                                placeholder="12345678">
@@ -170,7 +170,7 @@
                                placeholder="Nama lengkap">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1.5">NIM/NPM <span class="text-red-500">*</span></label>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5">NIM <span class="text-red-500">*</span></label>
                         <input type="text" name="members[${memberIndex}][nim]" required maxlength="20"
                                class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow"
                                placeholder="12345678">

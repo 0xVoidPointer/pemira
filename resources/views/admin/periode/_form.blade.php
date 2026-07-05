@@ -1,7 +1,7 @@
 {{-- Shared form partial for Create/Edit Periode + Election Schedules --}}
 @php
     $p = $periode ?? null;
-    $existingSchedules = collect($p?->schedules ?? [])->keyBy('scope_faculty_id');
+    $existingSchedules = collect($p?->schedules ?? [])->keyBy('scope_faculty_code');
 @endphp
 
 {{-- Validation Errors --}}
@@ -71,21 +71,21 @@
                 <tbody class="divide-y divide-gray-100">
                     @foreach($faculties as $faculty)
                         @php
-                            $sched = $existingSchedules->get($faculty->id);
-                            $oldStart = old("schedules.{$faculty->id}.vote_start_at", $sched?->vote_start_at?->format('Y-m-d\TH:i'));
-                            $oldEnd   = old("schedules.{$faculty->id}.vote_end_at",   $sched?->vote_end_at?->format('Y-m-d\TH:i'));
+                            $sched = $existingSchedules->get($faculty->code);
+                            $oldStart = old("schedules.{$faculty->code}.vote_start_at", $sched?->vote_start_at?->format('Y-m-d\TH:i'));
+                            $oldEnd   = old("schedules.{$faculty->code}.vote_end_at",   $sched?->vote_end_at?->format('Y-m-d\TH:i'));
                         @endphp
                         <tr class="hover:bg-gray-50/50">
                             <td class="px-4 py-3 font-medium text-gray-800">{{ $faculty->name }}</td>
                             <td class="px-4 py-3">
                                 <input type="datetime-local"
-                                       name="schedules[{{ $faculty->id }}][vote_start_at]"
+                                       name="schedules[{{ $faculty->code }}][vote_start_at]"
                                        value="{{ $oldStart }}"
                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow">
                             </td>
                             <td class="px-4 py-3">
                                 <input type="datetime-local"
-                                       name="schedules[{{ $faculty->id }}][vote_end_at]"
+                                       name="schedules[{{ $faculty->code }}][vote_end_at]"
                                        value="{{ $oldEnd }}"
                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow">
                             </td>

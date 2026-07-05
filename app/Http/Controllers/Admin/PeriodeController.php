@@ -16,7 +16,7 @@ class PeriodeController extends Controller
 {
     public function index(): View
     {
-        $periodes = ElectionPeriod::with('schedules.faculty')
+        $periodes = ElectionPeriod::with('schedules')
             ->orderByDesc('year')
             ->paginate(10);
 
@@ -25,7 +25,7 @@ class PeriodeController extends Controller
 
     public function create(): View
     {
-        $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
+        $faculties = Faculty::all()->filter()->sortBy('name');
 
         return view('admin.periode.create', compact('faculties'));
     }
@@ -77,8 +77,8 @@ class PeriodeController extends Controller
 
     public function edit(ElectionPeriod $periode): View
     {
-        $periode->load('schedules.faculty');
-        $faculties = Faculty::where('is_active', true)->orderBy('name')->get();
+        $periode->load('schedules');
+        $faculties = Faculty::all()->filter()->sortBy('name');
 
         return view('admin.periode.edit', compact('periode', 'faculties'));
     }
@@ -148,13 +148,13 @@ class PeriodeController extends Controller
     {
         $period->schedules()->delete();
 
-        foreach ($schedulesInput as $facultyId => $times) {
+        foreach ($schedulesInput as $facultyCode => $times) {
             if (empty($times['vote_start_at']) || empty($times['vote_end_at'])) {
                 continue;
             }
 
             $period->schedules()->create([
-                'scope_faculty_id' => $facultyId,
+                'scope_faculty_code' => $facultyCode,
                 'vote_start_at' => $times['vote_start_at'],
                 'vote_end_at' => $times['vote_end_at'],
             ]);

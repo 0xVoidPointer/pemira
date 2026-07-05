@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\UserRole;
 use App\Helpers\AuditHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UserRequest;
-use App\Enums\UserRole;
 use App\Models\ElectionPeriod;
 use App\Models\User;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -20,7 +20,7 @@ class UserController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
-        $users = User::whereIn('role', [UserRole::Admin, UserRole::SuperAdmin])
+        $users = User::query()->whereIn('role', [UserRole::Admin, UserRole::SuperAdmin])
             ->orderByDesc('created_at')
             ->paginate(10);
 

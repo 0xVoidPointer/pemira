@@ -5,7 +5,6 @@ namespace Database\Factories;
 use App\Enums\ElectionCategoryType;
 use App\Models\ElectionCategory;
 use App\Models\ElectionPeriod;
-use App\Models\Faculty;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -28,8 +27,8 @@ class ElectionCategoryFactory extends Factory
 
         return [
             'period_id' => ElectionPeriod::factory(),
-            'scope_faculty_id' => $type === ElectionCategoryType::FacultyGovernor
-                ? Faculty::factory()
+            'scope_faculty_code' => $type === ElectionCategoryType::FacultyGovernor
+                ? strtoupper(fake()->randomLetter())
                 : null,
             'type' => $type,
             'title' => $titles[$type->value],
@@ -45,7 +44,7 @@ class ElectionCategoryFactory extends Factory
         return $this->state(fn () => [
             'type' => ElectionCategoryType::President,
             'title' => 'Presiden Mahasiswa',
-            'scope_faculty_id' => null,
+            'scope_faculty_code' => null,
         ]);
     }
 
@@ -54,17 +53,17 @@ class ElectionCategoryFactory extends Factory
         return $this->state(fn () => [
             'type' => ElectionCategoryType::Dpm,
             'title' => 'Dewan Perwakilan Mahasiswa',
-            'scope_faculty_id' => null,
+            'scope_faculty_code' => null,
             'max_winners' => 5,
         ]);
     }
 
-    public function facultyGovernor(?Faculty $faculty = null): static
+    public function facultyGovernor(?string $facultyCode = null): static
     {
         return $this->state(fn () => [
             'type' => ElectionCategoryType::FacultyGovernor,
             'title' => 'Gubernur Fakultas',
-            'scope_faculty_id' => $faculty?->id ?? Faculty::factory(),
+            'scope_faculty_code' => $facultyCode ?? strtoupper(fake()->randomLetter()),
         ]);
     }
 }

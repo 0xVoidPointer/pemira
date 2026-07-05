@@ -41,21 +41,7 @@ class PopulateElectionData extends Command
      */
     public function handle(): int
     {
-        // 1. Ensure faculties exist
-        if (Faculty::count() === 0) {
-            $this->info('Seeding default faculties...');
-            $facultiesData = [
-                ['code' => 'E', 'name' => 'Fakultas Teknik', 'is_active' => true],
-                ['code' => 'B', 'name' => 'Fakultas Ekonomi dan Bisnis', 'is_active' => true],
-                ['code' => 'D', 'name' => 'Fakultas Kesehatan', 'is_active' => true],
-                ['code' => 'K', 'name' => 'Fakultas Kedokteran', 'is_active' => true],
-                ['code' => 'A', 'name' => 'Fakultas Ilmu Komputer', 'is_active' => true],
-            ];
-            foreach ($facultiesData as $data) {
-                Faculty::factory()->create($data);
-            }
-        }
-
+        // 1. Fetch faculties from API
         $faculties = Faculty::all();
 
         // 2. Fetch or create active period
@@ -79,13 +65,13 @@ class PopulateElectionData extends Command
         // 3. Ensure schedules exist for all faculties
         foreach ($faculties as $faculty) {
             $scheduleExists = ElectionSchedule::where('period_id', $activePeriod->id)
-                ->where('scope_faculty_id', $faculty->id)
+                ->where('scope_faculty_code', $faculty->code)
                 ->exists();
 
             if (! $scheduleExists) {
                 ElectionSchedule::create([
                     'period_id' => $activePeriod->id,
-                    'scope_faculty_id' => $faculty->id,
+                    'scope_faculty_code' => $faculty->code,
                     'vote_start_at' => now()->subDays(2),
                     'vote_end_at' => now()->addDays(5),
                 ]);
@@ -118,7 +104,7 @@ class PopulateElectionData extends Command
                 [
                     'period_id' => $activePeriod->id,
                     'type' => ElectionCategoryType::FacultyGovernor,
-                    'scope_faculty_id' => $faculty->id,
+                    'scope_faculty_code' => $faculty->code,
                 ],
                 ['title' => "Gubernur {$faculty->code} 2026", 'max_winners' => 1]
             );
@@ -145,13 +131,13 @@ class PopulateElectionData extends Command
         $facultySequences = [];
 
         foreach ($faculties as $faculty) {
-            $facultySequences[$faculty->id] = 0;
+            $facultySequences[$faculty->code] = 0;
         }
 
         for ($i = 0; $i < $votersCount; $i++) {
             $faculty = $faculties->random();
-            $facultySequences[$faculty->id]++;
-            $seq = $facultySequences[$faculty->id];
+            $facultySequences[$faculty->code]++;
+            $seq = $facultySequences[$faculty->code];
 
             $year = fake()->numberBetween(2018, 2025);
             $nim = sprintf('%s%02d%06d', strtoupper($faculty->code), $year % 100, $seq);
@@ -160,7 +146,6 @@ class PopulateElectionData extends Command
             $votersData[] = [
                 'nim' => $nim,
                 'full_name' => $fullName,
-                'faculty_id' => $faculty->id,
                 'faculty_code' => $faculty->code,
             ];
         }
@@ -180,7 +165,7 @@ class PopulateElectionData extends Command
 
             foreach ($toVote as $voterData) {
                 $categories = ElectionCategory::where('period_id', $activePeriod->id)
-                    ->forFaculty($voterData['faculty_id'])
+                    ->forFaculty($voterData['faculty_code'])
                     ->get();
 
                 // Distribute votes randomly over the last 24 hours for realistic charts

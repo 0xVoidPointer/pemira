@@ -57,11 +57,11 @@ class PeriodeRequest extends FormRequest
                 }
 
                 // Guard: all active faculties must have a complete schedule
-                $activeFacultyIds = Faculty::where('is_active', true)->pluck('id');
+                $activeFacultyIds = Faculty::all()->pluck('id');
                 $submittedSchedules = collect($this->input('schedules', []));
 
-                $missingFaculties = $activeFacultyIds->filter(function ($facultyId) use ($submittedSchedules) {
-                    $schedule = $submittedSchedules->get($facultyId);
+                $missingFaculties = $activeFacultyIds->filter(function ($facultyCode) use ($submittedSchedules) {
+                    $schedule = $submittedSchedules->get($facultyCode);
 
                     return empty($schedule['vote_start_at']) || empty($schedule['vote_end_at']);
                 });

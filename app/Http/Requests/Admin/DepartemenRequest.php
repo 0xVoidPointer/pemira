@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class DepartemenRequest extends FormRequest
 {
@@ -18,7 +17,7 @@ class DepartemenRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'faculty_id' => ['required', 'exists:faculties,id'],
+            'faculty_code' => ['required', 'string'],
             'name' => ['required', 'string', 'max:255'],
             'is_active' => ['nullable', 'boolean'],
         ];
@@ -30,7 +29,7 @@ class DepartemenRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'faculty_id' => 'Fakultas',
+            'faculty_code' => 'Fakultas',
             'name' => 'Nama Departemen',
             'is_active' => 'Status Aktif',
         ];
