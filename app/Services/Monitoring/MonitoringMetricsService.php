@@ -9,7 +9,6 @@ use App\Models\ElectionPeriod;
 use App\Models\Faculty;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 class MonitoringMetricsService
 {
@@ -48,17 +47,15 @@ class MonitoringMetricsService
     private function turnout(ElectionPeriod $period, $categoryIds): array
     {
         return Cache::remember($this->key($period, 'turnout'), $this->ttl(), function () use ($categoryIds) {
-            // DPT no longer tracked in local DB (students table removed)
-            // Turnout now calculated based on unique voters (by NIM)
-            $voted = (int) Ballot::whereIn('category_id', $categoryIds)
+            $voted = (int) Ballot::query()->whereIn('category_id', $categoryIds)
                 ->distinct('voter_nim')
                 ->count('voter_nim');
 
+            $totalBallots = (int) Ballot::whereIn('category_id', $categoryIds)->count();
+
             return [
-                'dpt' => null, // No longer available without students table
-                'voted' => $voted,
-                'remaining' => null, // Cannot calculate without DPT
-                'percent' => null, // Cannot calculate without DPT
+                'total_voters' => $voted,
+                'total_ballots' => $totalBallots,
             ];
         });
     }
@@ -110,9 +107,7 @@ class MonitoringMetricsService
                     'category_id' => $c->id,
                     'title' => $c->title,
                     'type' => $c->type->value,
-                    'eligible' => null, // No longer available without students table
                     'voted' => $voted,
-                    'percent' => null, // Cannot calculate without eligible count
                 ];
             })->all();
         });
@@ -120,20 +115,25 @@ class MonitoringMetricsService
 
     private function turnoutByFaculty(ElectionPeriod $period, $categoryIds): array
     {
-        return Cache::remember($this->key($period, 'turnout_by_faculty'), $this->ttl(), function () {
-            // Since ballots now store voter_nim (not student_id with faculty FK),
-            // we can't directly count voters by faculty from ballots table alone.
-            // We would need to parse NIM faculty codes or maintain a separate mapping.
-            // For now, return basic ballot counts without faculty breakdown.
+        return Cache::remember($this->key($period, 'turnout_by_faculty'), $this->ttl(), function () use ($categoryIds) {
+            $voterNims = Ballot::whereIn('category_id', $categoryIds)
+                ->distinct()
+                ->pluck('voter_nim');
 
-            return Faculty::all()->sortBy('code')->map(function (object $f) {
+            $facultyCounts = [];
+            foreach ($voterNims as $nim) {
+                $faculty = Faculty::resolveFromNim($nim);
+                if ($faculty) {
+                    $facultyCounts[$faculty->code] = ($facultyCounts[$faculty->code] ?? 0) + 1;
+                }
+            }
+
+            return Faculty::all()->sortBy('code')->map(function (object $f) use ($facultyCounts) {
                 return [
                     'faculty_code' => $f->code,
                     'code' => $f->code,
                     'name' => $f->name,
-                    'eligible' => null,
-                    'voted' => null,
-                    'percent' => null,
+                    'voted' => $facultyCounts[$f->code] ?? 0,
                 ];
             })->values()->all();
         });

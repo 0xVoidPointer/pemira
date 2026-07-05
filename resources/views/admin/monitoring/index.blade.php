@@ -21,60 +21,51 @@
             <p class="text-amber-800 font-medium">Tidak ada periode voting aktif saat ini.</p>
         </div>
     @else
-        {{-- Turnout Cards --}}
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        {{-- Summary Cards --}}
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="bg-white rounded-xl border border-gray-200/60 shadow-sm p-5">
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">DPT</p>
-                <p class="text-2xl font-bold text-gray-900 mt-1" x-text="fmt(data?.turnout?.dpt ?? 0)">{{ $data['turnout']['dpt'] ?? 0 }}</p>
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Total Pemilih</p>
+                <p class="text-2xl font-bold text-gray-900 mt-1" x-text="fmt(data?.turnout?.total_voters ?? 0)">{{ $data['turnout']['total_voters'] ?? 0 }}</p>
+                <p class="text-xs text-gray-400 mt-1">NIM unik</p>
             </div>
             <div class="bg-white rounded-xl border border-gray-200/60 shadow-sm p-5">
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Sudah Memilih</p>
-                <p class="text-2xl font-bold text-emerald-600 mt-1" x-text="fmt(data?.turnout?.voted ?? 0)">{{ $data['turnout']['voted'] ?? 0 }}</p>
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Total Suara</p>
+                <p class="text-2xl font-bold text-emerald-600 mt-1" x-text="fmt(data?.turnout?.total_ballots ?? 0)">{{ $data['turnout']['total_ballots'] ?? 0 }}</p>
+                <p class="text-xs text-gray-400 mt-1">Ballot terkumpul</p>
             </div>
             <div class="bg-white rounded-xl border border-gray-200/60 shadow-sm p-5">
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Belum Memilih</p>
-                <p class="text-2xl font-bold text-orange-600 mt-1" x-text="fmt(data?.turnout?.remaining ?? 0)">{{ $data['turnout']['remaining'] ?? 0 }}</p>
-            </div>
-            <div class="bg-white rounded-xl border border-gray-200/60 shadow-sm p-5">
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Partisipasi</p>
-                <p class="text-2xl font-bold text-indigo-600 mt-1" x-text="(data?.turnout?.percent ?? 0) + '%'">{{ $data['turnout']['percent'] ?? 0 }}%</p>
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Kecepatan (5m)</p>
+                <p class="text-2xl font-bold text-indigo-600 mt-1" x-text="fmt(data?.velocity?.ballots ?? 0) + ' suara'">{{ $data['velocity']['ballots'] ?? 0 }} suara</p>
+                <p class="text-xs text-gray-400 mt-1" x-text="'~' + (data?.velocity?.per_minute ?? 0).toFixed(1) + ' suara/menit'">~{{ number_format($data['velocity']['per_minute'] ?? 0, 1) }} suara/menit</p>
             </div>
         </div>
 
-        {{-- Velocity & Hourly Trend --}}
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-white rounded-xl border border-gray-200/60 shadow-sm p-5">
-                <h3 class="text-sm font-semibold text-gray-700 mb-3">Kecepatan Voting (5 menit terakhir)</h3>
-                <p class="text-3xl font-bold text-gray-900" x-text="fmt(data?.velocity?.ballots ?? 0) + ' suara'">{{ $data['velocity']['ballots'] ?? 0 }} suara</p>
-                <p class="text-xs text-gray-500 mt-1" x-text="'~' + (data?.velocity?.per_minute ?? 0).toFixed(1) + ' suara/menit'">~{{ number_format($data['velocity']['per_minute'] ?? 0, 1) }} suara/menit</p>
-            </div>
-
-            <div class="bg-white rounded-xl border border-gray-200/60 shadow-sm p-5">
-                <h3 class="text-sm font-semibold text-gray-700 mb-3">Trend Per Jam (Hari Ini)</h3>
-                <div class="flex items-end gap-1 h-24">
-                    <template x-for="(h, i) in (data?.hourly_trend ?? [])" :key="i">
-                        <div class="flex-1 bg-indigo-200 rounded-t hover:bg-indigo-400 transition relative group"
-                             :style="'height:' + (h.count > 0 ? Math.max(10, (h.count / maxHourly) * 100) : 4) + '%'">
-                            <div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap" x-text="h.hour + ': ' + h.count"></div>
-                        </div>
-                    </template>
-                </div>
+        {{-- Hourly Trend --}}
+        <div class="bg-white rounded-xl border border-gray-200/60 shadow-sm p-5">
+            <h3 class="text-sm font-semibold text-gray-700 mb-3">Trend Per Jam (24 Jam Terakhir)</h3>
+            <div class="flex items-end gap-1 h-24">
+                <template x-for="(h, i) in (data?.hourly_trend ?? [])" :key="i">
+                    <div class="flex-1 bg-indigo-200 rounded-t hover:bg-indigo-400 transition relative group"
+                         :style="'height:' + (h.count > 0 ? Math.max(10, (h.count / maxHourly) * 100) : 4) + '%'">
+                        <div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap" x-text="h.hour + ': ' + h.count"></div>
+                    </div>
+                </template>
             </div>
         </div>
 
         {{-- Turnout by Category & Faculty --}}
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="bg-white rounded-xl border border-gray-200/60 shadow-sm p-5">
-                <h3 class="text-sm font-semibold text-gray-700 mb-3">Partisipasi per Kategori</h3>
+                <h3 class="text-sm font-semibold text-gray-700 mb-3">Suara per Kategori</h3>
                 <div class="space-y-2">
                     <template x-for="cat in (data?.turnout_by_category ?? [])" :key="cat.category_id">
                         <div>
                             <div class="flex justify-between text-xs mb-1">
                                 <span class="text-gray-700 font-medium" x-text="cat.title"></span>
-                                <span class="text-gray-500" x-text="cat.voted + '/' + cat.eligible + ' (' + cat.percent + '%)'"></span>
+                                <span class="text-gray-500" x-text="fmt(cat.voted) + ' suara'"></span>
                             </div>
                             <div class="w-full bg-gray-100 rounded-full h-2">
-                                <div class="bg-indigo-500 h-2 rounded-full transition-all" :style="'width:' + cat.percent + '%'"></div>
+                                <div class="bg-indigo-500 h-2 rounded-full transition-all" :style="'width:' + (maxCategory > 0 ? (cat.voted / maxCategory * 100) : 0) + '%'"></div>
                             </div>
                         </div>
                     </template>
@@ -82,16 +73,16 @@
             </div>
 
             <div class="bg-white rounded-xl border border-gray-200/60 shadow-sm p-5">
-                <h3 class="text-sm font-semibold text-gray-700 mb-3">Partisipasi per Fakultas</h3>
+                <h3 class="text-sm font-semibold text-gray-700 mb-3">Suara per Fakultas</h3>
                 <div class="space-y-2 max-h-64 overflow-y-auto">
                     <template x-for="fac in (data?.turnout_by_faculty ?? [])" :key="fac.faculty_code">
                         <div>
                             <div class="flex justify-between text-xs mb-1">
-                                <span class="text-gray-700 font-medium" x-text="fac.code"></span>
-                                <span class="text-gray-500" x-text="fac.voted + '/' + fac.eligible + ' (' + fac.percent + '%)'"></span>
+                                <span class="text-gray-700 font-medium" x-text="fac.name"></span>
+                                <span class="text-gray-500" x-text="fmt(fac.voted) + ' suara'"></span>
                             </div>
                             <div class="w-full bg-gray-100 rounded-full h-2">
-                                <div class="bg-emerald-500 h-2 rounded-full transition-all" :style="'width:' + fac.percent + '%'"></div>
+                                <div class="bg-emerald-500 h-2 rounded-full transition-all" :style="'width:' + (maxFaculty > 0 ? (fac.voted / maxFaculty * 100) : 0) + '%'"></div>
                             </div>
                         </div>
                     </template>
@@ -155,6 +146,14 @@ function monitoringDashboard() {
         get maxHourly() {
             if (!this.data?.hourly_trend) return 1;
             return Math.max(1, ...this.data.hourly_trend.map(h => h.count));
+        },
+        get maxCategory() {
+            if (!this.data?.turnout_by_category?.length) return 1;
+            return Math.max(1, ...this.data.turnout_by_category.map(c => c.voted));
+        },
+        get maxFaculty() {
+            if (!this.data?.turnout_by_faculty?.length) return 1;
+            return Math.max(1, ...this.data.turnout_by_faculty.map(f => f.voted));
         },
         init() {
             this.interval = setInterval(() => this.refresh(), 60000);

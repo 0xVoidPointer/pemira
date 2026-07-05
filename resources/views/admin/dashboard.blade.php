@@ -127,7 +127,7 @@
                 </div>
             </div>
 
-            <!-- Jumlah DPT -->
+            <!-- Jumlah Pemilih -->
             <div class="relative overflow-hidden bg-white rounded-2xl border border-gray-200/60 shadow-sm p-6 group hover:shadow-md hover:border-emerald-200 transition-all duration-300">
                 <div class="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-full -translate-y-1/2 translate-x-1/2 group-hover:scale-110 transition-transform"></div>
                 <div class="relative">
@@ -138,8 +138,8 @@
                             </svg>
                         </div>
                     </div>
-                    <p class="text-3xl font-bold text-gray-900 mb-1">{{ number_format($stats['dpt']) }}</p>
-                    <p class="text-sm text-gray-500 font-medium">Suara Aktif (DPT)</p>
+                    <p class="text-3xl font-bold text-gray-900 mb-1">{{ number_format($stats['total_voters']) }}</p>
+                    <p class="text-sm text-gray-500 font-medium">Total Pemilih</p>
                 </div>
             </div>
 

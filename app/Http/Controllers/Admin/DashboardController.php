@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
 use App\Enums\ElectionPeriodStatus;
+use App\Http\Controllers\Controller;
 use App\Models\Ballot;
 use App\Models\Candidate;
 use App\Models\ElectionPeriod;
@@ -23,7 +23,7 @@ class DashboardController extends Controller
 
         $stats = [
             'candidates' => 0,
-            'dpt' => null, // No longer available (students table removed)
+            'total_voters' => 0,
             'ballots' => 0,
         ];
 
@@ -33,6 +33,9 @@ class DashboardController extends Controller
 
             $stats['candidates'] = Candidate::whereIn('category_id', $categoryIds)->count();
             $stats['ballots'] = Ballot::whereIn('category_id', $categoryIds)->count();
+            $stats['total_voters'] = Ballot::whereIn('category_id', $categoryIds)
+                ->distinct('voter_nim')
+                ->count('voter_nim');
         }
 
         return view('admin.dashboard', compact('activePeriod', 'stats'));
