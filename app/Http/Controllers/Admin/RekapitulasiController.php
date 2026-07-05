@@ -21,9 +21,14 @@ class RekapitulasiController extends Controller
 
     public function index(Request $request): View
     {
-        $period = ElectionPeriod::with('schedules')
-            ->where('status', ElectionPeriodStatus::Voting)
-            ->first();
+        $periods = ElectionPeriod::with('schedules')
+            ->where('status', ElectionPeriodStatus::Done)
+            ->orderByDesc('created_at')
+            ->get();
+
+        $period = $request->filled('period_id')
+            ? $periods->firstWhere('id', $request->query('period_id'))
+            : null;
 
         $categories = [];
         if ($period) {
@@ -75,14 +80,17 @@ class RekapitulasiController extends Controller
 
         $types = collect($categories)->groupBy('type');
 
-        return view('admin.rekapitulasi.index', compact('period', 'categories', 'types'));
+        return view('admin.rekapitulasi.index', compact('period', 'periods', 'categories', 'types'));
     }
 
-    public function exportPdf(): Response
+    public function exportPdf(Request $request): Response
     {
-        $period = ElectionPeriod::with('schedules')
-            ->where('status', ElectionPeriodStatus::Voting)
-            ->firstOrFail();
+        $query = ElectionPeriod::with('schedules')
+            ->where('status', ElectionPeriodStatus::Done);
+
+        $period = $request->filled('period_id')
+            ? $query->where('id', $request->query('period_id'))->firstOrFail()
+            : $query->firstOrFail();
 
         $categories = $this->buildData($period);
         $faculties = $period->schedules->map(fn ($s) => Faculty::find($s->scope_faculty_code)?->name)->filter()->unique()->values();
@@ -95,11 +103,14 @@ class RekapitulasiController extends Controller
         return $pdf->download($filename);
     }
 
-    public function exportCsv(): StreamedResponse|Response
+    public function exportCsv(Request $request): StreamedResponse|Response
     {
-        $period = ElectionPeriod::with('schedules')
-            ->where('status', ElectionPeriodStatus::Voting)
-            ->firstOrFail();
+        $query = ElectionPeriod::with('schedules')
+            ->where('status', ElectionPeriodStatus::Done);
+
+        $period = $request->filled('period_id')
+            ? $query->where('id', $request->query('period_id'))->firstOrFail()
+            : $query->firstOrFail();
 
         $categories = $this->buildData($period);
 
