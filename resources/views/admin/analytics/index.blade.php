@@ -28,8 +28,8 @@
                         class="px-3 py-1.5 rounded-lg text-xs font-medium transition">
                     Presiden
                 </button>
-                <button @click="switchType('GOVERNOR')"
-                        :class="activeType === 'GOVERNOR' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
+                <button @click="switchType('DPM')"
+                        :class="activeType === 'DPM' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
                         class="px-3 py-1.5 rounded-lg text-xs font-medium transition">
                     Gubernur
                 </button>
