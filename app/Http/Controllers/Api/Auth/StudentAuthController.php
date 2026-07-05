@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\StudentLoginRequest;
 use App\Models\Ballot;
 use App\Models\ElectionPeriod;
-use App\Models\Student;
+use App\Models\Faculty;
 use App\Services\SiadinApiService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+use Tymon\JWTAuth\Facades\JWTAuth;
 
 class StudentAuthController extends Controller
 {
@@ -30,7 +32,6 @@ class StudentAuthController extends Controller
         if (! $siadinResult['success']) {
             $error = $siadinResult['error'] ?? 'Invalid credentials';
 
-            // Differentiate service unavailable from bad credentials
             if (str_contains($error, 'unavailable') || str_contains($error, 'service error')) {
                 return response()->json(['error' => $error], 503);
             }
@@ -38,32 +39,42 @@ class StudentAuthController extends Controller
             return response()->json(['error' => 'Invalid credentials'], 401);
         }
 
-        // Find or create local student record using NIM
-        $student = Student::query()
-            ->where('nim', $identifier)
-            ->first();
+        // Fetch mini profile from SIADIN
+        $profileResult = $this->siadinApi->getMiniProfile($identifier);
 
-        // If student not found locally, sync from SIADIN profile
-        if (! $student) {
-            $student = $this->syncStudentFromSiadin($identifier);
-
-            if (! $student) {
-                return response()->json(['error' => 'Student record not found'], 404);
-            }
+        if (! $profileResult['success'] || empty($profileResult['data'])) {
+            return response()->json(['error' => 'Failed to retrieve student profile'], 500);
         }
 
-        if (! $student->is_eligible) {
-            return response()->json(['error' => 'Student is not eligible to vote'], 403);
+        $profile = $profileResult['data'];
+
+        // Extract student data
+        $nim = $profile['nim'] ?? $identifier;
+        $name = $profile['nama'] ?? 'Unknown';
+        $facultyCode = $profile['fakultas'] ?? null;
+
+        if (! $facultyCode) {
+            return response()->json(['error' => 'Faculty information not available'], 400);
         }
 
+        // Lookup faculty by code
+        $faculty = Faculty::where('code', $facultyCode)->first();
+
+        if (! $faculty) {
+            Log::warning('Faculty not found for code from SIADIN', ['faculty_code' => $facultyCode, 'nim' => $nim]);
+            return response()->json(['error' => 'Faculty not recognized'], 400);
+        }
+
+        // Check if there's an active voting period
         $activePeriod = ElectionPeriod::query()->scopes(['voting'])->first();
 
         if (! $activePeriod) {
             throw new ConflictHttpException("tidak ada periode aktif");
         }
 
+        // Check if already voted
         $hasVoted = Ballot::query()
-            ->where('student_id', $student->id)
+            ->where('voter_nim', $nim)
             ->whereHas('category', fn (Builder $query) => $query->where('period_id', $activePeriod->id))
             ->exists();
 
@@ -71,56 +82,20 @@ class StudentAuthController extends Controller
             return response()->json(['error' => 'Student has already voted'], 403);
         }
 
-        $token = auth('api')->login($student);
+        // Build custom JWT claims (stateless auth, no DB model)
+        $customClaims = [
+            'nim' => $nim,
+            'name' => $name,
+            'faculty_code' => $facultyCode,
+            'faculty_id' => $faculty->id,
+            'role' => 'mahasiswa',
+        ];
+
+        $token = JWTAuth::claims($customClaims)->fromUser(new \stdClass());
 
         return response()
             ->json(['message' => 'Authenticated'])
             ->withCookie($this->makeAuthCookie($token));
-    }
-
-    /**
-     * Attempt to sync student data from SIADIN mini profile into local database.
-     */
-    private function syncStudentFromSiadin(string $nim): ?Student
-    {
-        $profileResult = $this->siadinApi->getMiniProfile($nim);
-
-        if (! $profileResult['success'] || empty($profileResult['data'])) {
-            return null;
-        }
-
-        $profile = $profileResult['data'];
-
-        // Only create if we have minimum required data
-        if (empty($profile['nama']) || empty($profile['nim'])) {
-            return null;
-        }
-
-        return Student::create([
-            'nim' => $profile['nim'] ?? $nim,
-            'full_name' => $profile['nama'],
-            'email' => $profile['email'] ?? "{$nim}@students.dinus.ac.id",
-            'password' => '', // No local password needed; auth is via SIADIN
-            'is_eligible' => true,
-            'enrollment_year' => (int) ('20' . substr($nim, 1, 2)),
-            'faculty_id' => $this->resolveFacultyId($profile),
-        ]);
-    }
-
-    /**
-     * Resolve the faculty ID from SIADIN profile data.
-     */
-    private function resolveFacultyId(array $profile): ?string
-    {
-        if (! empty($profile['fakultas'])) {
-            $faculty = \App\Models\Faculty::query()
-                ->where('name', 'LIKE', "%{$profile['fakultas']}%")
-                ->first();
-
-            return $faculty?->id;
-        }
-
-        return null;
     }
 
     /**
