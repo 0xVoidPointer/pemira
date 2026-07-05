@@ -34,11 +34,8 @@ class ElectionController extends Controller
         $voter = $this->authenticatedVoter();
 
         $builder = ElectionCategory::query()
-            ->where('period_id', $activePeriod->id);
-
-        if ($voter !== null) {
-            $builder->forFaculty($voter->facultyCode);
-        }
+            ->where('period_id', $activePeriod->id)
+            ->forFaculty($voter->facultyCode);
 
         $builder->when(
             $request->filled('type'),
@@ -54,7 +51,7 @@ class ElectionController extends Controller
             END ASC
         ");
 
-        $facultyCode = $voter?->facultyCode ?? 'guest';
+        $facultyCode = $voter->facultyCode;
         $type = $request->filled('type') ? $request->string('type')->toString() : 'all';
         $cacheKey = "api:period:{$activePeriod->id}:faculty:{$facultyCode}:categories:type:{$type}";
 
