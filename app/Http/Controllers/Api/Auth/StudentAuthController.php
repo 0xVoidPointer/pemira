@@ -97,7 +97,15 @@ class StudentAuthController extends Controller
         $token = JWTAuth::claims($customClaims)->fromUser($student);
 
         return response()
-            ->json(['message' => 'Authenticated'])
+            ->json([
+                'message' => 'Authenticated',
+                'student' => [
+                    'nim' => $nim,
+                    'name' => $name,
+                    'faculty_code' => $facultyCode,
+                    'faculty_name' => $faculty->nama,
+                ],
+            ])
             ->withCookie($this->makeAuthCookie($token));
     }
 
