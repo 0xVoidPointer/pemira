@@ -55,30 +55,20 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MessageResponse'
-              example:
-                message: Authenticated
-        '403':
-          description: Student not eligible or has already voted
+                $ref: '#/components/schemas/LoginStudentResponse'
+        '400':
+          description: Faculty information not available or not recognized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
               examples:
-                notEligible:
+                facultyNotAvailable:
                   value:
-                    error: Student is not eligible to vote
-                alreadyVoted:
+                    error: Faculty information not available
+                facultyNotRecognized:
                   value:
-                    error: Student has already voted
-        '409':
-          description: No active election period
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                error: tidak ada periode aktif
+                    error: Faculty not recognized
         '401':
           description: Invalid credentials
           content:
@@ -87,18 +77,40 @@ paths:
                 $ref: '#/components/schemas/Error'
               example:
                 error: Invalid credentials
+        '403':
+          description: Student has already voted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Student has already voted
+        '409':
+          description: No active election period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: tidak ada periode aktif
+        '500':
+          description: Failed to retrieve student profile from SIADIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: Failed to retrieve student profile
+        '503':
+          description: SIADIN service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: SIADIN service is currently unavailable
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
-
-  /api/student/auth/verify:
-    get:
-      tags: [Auth]
-      summary: Verify student JWT (via cookie or bearer token)
-      responses:
-        '200':
-          description: Token is valid (empty response body)
-        '401':
-          $ref: '#/components/responses/Unauthorized'
 
   /api/student/auth/logout:
     post:
@@ -355,6 +367,18 @@ components:
       type: object
       properties:
         message:
+          type: string
+
+    LoginStudentResponse:
+      type: object
+      properties:
+        nim:
+          type: string
+        name:
+          type: string
+        faculty_code:
+          type: string
+        faculty_name:
           type: string
 
     PeriodStatus:

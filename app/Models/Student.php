@@ -39,6 +39,11 @@ class Student implements JWTSubject
         ];
     }
 
+    public function getAuthIdentifier(): string
+    {
+        return $this->attributes['nim'];
+    }
+
     public function __get($key)
     {
         return $this->attributes[$key] ?? null;

@@ -28,6 +28,10 @@ return [
 
     'env' => env('APP_ENV', 'production'),
 
+    'use_cpanel' => env('USE_CPANEL', false),
+
+    'cpanel_public_path' => env('CPANEL_PUBLIC_PATH', 'public_html/portal', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode
