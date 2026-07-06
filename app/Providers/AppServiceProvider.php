@@ -37,6 +37,8 @@ class AppServiceProvider extends ServiceProvider
         Auth::provider('siadin', function ($app, array $config) {
             return new SiadinStudentProvider();
         });
+
+        if ($this->app->isProduction()) $this->app->usePublicPath(base_path('public_html'));
     }
 
     private function configureRateLimiting(): void
