@@ -7,6 +7,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -38,7 +39,7 @@ class AppServiceProvider extends ServiceProvider
             return new SiadinStudentProvider();
         });
 
-        if ($this->app->isProduction()) $this->app->usePublicPath(base_path('public_html'));
+        if (config('app.use_cpanel')) $this->app->usePublicPath(base_path(config('app.cpanel_public_path')));
     }
 
     private function configureRateLimiting(): void
