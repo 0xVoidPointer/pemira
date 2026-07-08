@@ -40,6 +40,25 @@
             </div>
         </div>
 
+        {{-- Consistency Alert --}}
+        <template x-if="data?.turnout?.consistency_check && !data.turnout.consistency_check.is_consistent">
+            <div class="bg-red-50 border border-red-200 rounded-xl p-4">
+                <div class="flex items-start gap-3">
+                    <svg class="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                    </svg>
+                    <div>
+                        <p class="text-sm font-semibold text-red-800">Inkonsistensi Data Terdeteksi</p>
+                        <p class="text-xs text-red-600 mt-1">
+                            Total suara (<span x-text="fmt(data.turnout.consistency_check.actual_ballots)"></span>) tidak sesuai dengan yang diharapkan
+                            (<span x-text="fmt(data.turnout.consistency_check.expected_ballots)"></span>).
+                            Deviasi: <span class="font-semibold" x-text="(data.turnout.consistency_check.deviation > 0 ? '+' : '') + fmt(data.turnout.consistency_check.deviation)"></span> suara
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </template>
+
         {{-- Hourly Trend --}}
         <div class="bg-white rounded-xl border border-gray-200/60 shadow-sm p-5">
             <h3 class="text-sm font-semibold text-gray-700 mb-3">Trend Per Jam (24 Jam Terakhir)</h3>

@@ -13,6 +13,8 @@ return [
 
     'top_ips_limit' => env('MONITORING_TOP_IPS_LIMIT', 5),
 
+    'consistency_multiplier' => env('MONITORING_CONSISTENCY_MULTIPLIER', 3),
+
     'critical_events' => [
         'ElectionPeriod' => ['CREATE', 'UPDATE', 'DELETE'],
         'User' => ['CREATE', 'DELETE'],

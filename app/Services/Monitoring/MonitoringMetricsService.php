@@ -53,9 +53,18 @@ class MonitoringMetricsService
 
             $totalBallots = (int) Ballot::whereIn('category_id', $categoryIds)->count();
 
+            $multiplier = (int) config('monitoring.consistency_multiplier', 3);
+            $expected = $voted * $multiplier;
+
             return [
                 'total_voters' => $voted,
                 'total_ballots' => $totalBallots,
+                'consistency_check' => [
+                    'expected_ballots' => $expected,
+                    'actual_ballots' => $totalBallots,
+                    'is_consistent' => $totalBallots === $expected,
+                    'deviation' => $totalBallots - $expected,
+                ],
             ];
         });
     }
