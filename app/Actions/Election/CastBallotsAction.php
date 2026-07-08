@@ -3,6 +3,7 @@
 namespace App\Actions\Election;
 
 use App\DataTransferObjects\AuthenticatedVoter;
+use App\Helpers\StudentActivityHelper;
 use App\Models\Ballot;
 use App\Models\Candidate;
 use App\Models\ElectionCategory;
@@ -87,6 +88,15 @@ class CastBallotsAction
                 $tally->increment('vote_count', 1, ['last_updated' => now()]);
             }
         });
+
+        StudentActivityHelper::log(
+            $voter->nim,
+            'VOTE',
+            $voter->name,
+            $voter->facultyCode,
+            $activePeriod->id,
+            ['votes' => collect($validated['votes'])->pluck('category_id', 'candidate_id')->all()],
+        );
     }
 
     private function ensureScheduleOpen(AuthenticatedVoter $voter, ElectionPeriod $activePeriod): void

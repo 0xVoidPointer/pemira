@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Auth;
 
+use App\Helpers\StudentActivityHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\StudentLoginRequest;
 use App\Models\Ballot;
@@ -32,6 +33,8 @@ class StudentAuthController extends Controller
 
         if (! $siadinResult['success']) {
             $error = $siadinResult['error'] ?? 'Invalid credentials';
+
+            StudentActivityHelper::log($identifier, 'LOGIN_FAILED', meta: ['reason' => $error]);
 
             if (str_contains($error, 'unavailable') || str_contains($error, 'service error')) {
                 return response()->json(['error' => $error], 503);
@@ -81,6 +84,8 @@ class StudentAuthController extends Controller
             ->exists();
 
         if ($hasVoted) {
+            StudentActivityHelper::log($nim, 'LOGIN_FAILED', $name, $facultyCode, meta: ['reason' => 'already_voted']);
+
             return response()->json(['error' => 'Student has already voted'], 403);
         }
 
@@ -95,6 +100,8 @@ class StudentAuthController extends Controller
         $student = new Student($customClaims);
 
         $token = JWTAuth::claims($customClaims)->fromUser($student);
+
+        StudentActivityHelper::log($nim, 'LOGIN', $name, $facultyCode, $activePeriod->id);
 
         return response()
             ->json([
@@ -111,6 +118,17 @@ class StudentAuthController extends Controller
      */
     public function logout(): JsonResponse
     {
+        $claims = auth('api')->payload(false);
+
+        if ($claims) {
+            StudentActivityHelper::log(
+                $claims->get('nim'),
+                'LOGOUT',
+                $claims->get('name'),
+                $claims->get('faculty_code'),
+            );
+        }
+
         auth('api')->logout();
 
         $cookie = Cookie::create('jwt_token')

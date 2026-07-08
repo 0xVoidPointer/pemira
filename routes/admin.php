@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\MonitoringController;
 use App\Http\Controllers\Admin\PeriodeController;
 use App\Http\Controllers\Admin\RekapitulasiController;
+use App\Http\Controllers\Admin\StudentActivityController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -65,6 +66,12 @@ Route::middleware('admin')->group(function () {
 
     // Log Aktivitas (read-only)
     Route::get('logs', [LogController::class, 'index'])->name('logs.index');
+
+    // Log Aktivitas Student (read-only)
+    Route::prefix('student-activities')->name('student-activities.')->group(function () {
+        Route::get('/', [StudentActivityController::class, 'index'])->name('index');
+        Route::get('data', [StudentActivityController::class, 'data'])->name('data');
+    });
 
     // Rekapitulasi
     Route::prefix('rekapitulasi')->name('rekapitulasi.')->group(function () {
