@@ -95,7 +95,6 @@ class CastBallotsAction
             $voter->name,
             $voter->facultyCode,
             $activePeriod->id,
-            ['votes' => collect($validated['votes'])->pluck('category_id', 'candidate_id')->all()],
         );
     }
 
