@@ -47,7 +47,7 @@
                         <button @click="switchFaculty(fac.category_id)"
                                 :class="activeFacultyCategory == fac.category_id ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'"
                                 class="px-2.5 py-1 rounded-lg text-xs font-medium transition"
-                                x-text="fac.code">
+                                x-text="fac.name">
                         </button>
                     </template>
                 </div>
