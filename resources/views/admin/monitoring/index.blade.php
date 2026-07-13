@@ -34,7 +34,7 @@
                 <p class="text-xs text-gray-400 mt-1">Ballot terkumpul</p>
             </div>
             <div class="bg-white rounded-xl border border-gray-200/60 shadow-sm p-5">
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Kecepatan (5m)</p>
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Kecepatan (per 5 menit)</p>
                 <p class="text-2xl font-bold text-indigo-600 mt-1" x-text="fmt(data?.velocity?.ballots ?? 0) + ' suara'">{{ $data['velocity']['ballots'] ?? 0 }} suara</p>
                 <p class="text-xs text-gray-400 mt-1" x-text="'~' + (data?.velocity?.per_minute ?? 0).toFixed(1) + ' suara/menit'">~{{ number_format($data['velocity']['per_minute'] ?? 0, 1) }} suara/menit</p>
             </div>
