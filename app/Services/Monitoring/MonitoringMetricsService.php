@@ -22,6 +22,7 @@ class MonitoringMetricsService
             'hourly_trend' => $this->hourlyTrend($period, $categoryIds),
             'turnout_by_category' => $this->turnoutByCategory($period),
             'turnout_by_faculty' => $this->turnoutByFaculty($period, $categoryIds),
+            'cohorts' => $this->cohorts($period, $categoryIds),
             'top_ips' => $this->topIps($period, $categoryIds),
             'velocity_outliers' => $this->velocityOutliers($period, $categoryIds),
             'critical_events' => $this->criticalEventCounters(),
@@ -34,7 +35,7 @@ class MonitoringMetricsService
         foreach (
             [
                 'turnout', 'velocity', 'hourly_trend',
-                'turnout_by_category', 'turnout_by_faculty',
+                'turnout_by_category', 'turnout_by_faculty', 'cohorts',
                 'top_ips', 'velocity_outliers',
             ] as $metric
         ) {
@@ -145,6 +146,30 @@ class MonitoringMetricsService
                     'voted' => $facultyCounts[$f->code] ?? 0,
                 ];
             })->values()->all();
+        });
+    }
+
+    private function cohorts(ElectionPeriod $period, $categoryIds): array
+    {
+        return Cache::remember($this->key($period, 'cohorts'), $this->ttl(), function () use ($categoryIds) {
+            $counts = [];
+            $voterNims = Ballot::whereIn('category_id', $categoryIds)
+                ->distinct()
+                ->pluck('voter_nim');
+
+            foreach ($voterNims as $nim) {
+                if (preg_match('/^[^.]+\.(\d{4})\.[^.]+$/', $nim, $matches)) {
+                    $year = $matches[1];
+                    $counts[$year] = ($counts[$year] ?? 0) + 1;
+                }
+            }
+
+            krsort($counts, SORT_NUMERIC);
+
+            return collect($counts)->map(fn (int $voted, string $year) => [
+                'year' => $year,
+                'voted' => $voted,
+            ])->values()->all();
         });
     }
 

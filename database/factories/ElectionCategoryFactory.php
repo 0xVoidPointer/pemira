@@ -33,8 +33,6 @@ class ElectionCategoryFactory extends Factory
             'type' => $type,
             'title' => $titles[$type->value],
             'description' => fake()->paragraph(),
-            'vote_start_at' => null,
-            'vote_end_at' => null,
             'max_winners' => 1,
         ];
     }

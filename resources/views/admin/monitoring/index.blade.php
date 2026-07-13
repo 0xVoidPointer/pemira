@@ -72,6 +72,33 @@
             </div>
         </div>
 
+        <div class="bg-white rounded-xl border border-gray-200/60 shadow-sm p-5">
+            <h3 class="text-sm font-semibold text-gray-700 mb-3">Pemilih per Angkatan</h3>
+            <template x-if="(data?.cohorts ?? []).length === 0">
+                <p class="text-xs text-gray-400">Tidak ada data angkatan</p>
+            </template>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <template x-for="cohort in (data?.cohorts ?? [])" :key="cohort.year">
+                    <div class="flex items-center justify-between rounded-lg bg-violet-50 px-3 py-2 text-sm">
+                        <span class="font-semibold text-violet-700" x-text="cohort.year"></span>
+                        <span class="text-violet-600" x-text="fmt(cohort.voted) + ' pemilih'"></span>
+                    </div>
+                </template>
+            </div>
+            <noscript>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    @forelse($data['cohorts'] ?? [] as $cohort)
+                        <div class="flex items-center justify-between rounded-lg bg-violet-50 px-3 py-2 text-sm">
+                            <span class="font-semibold text-violet-700">{{ $cohort['year'] }}</span>
+                            <span class="text-violet-600">{{ number_format($cohort['voted']) }} pemilih</span>
+                        </div>
+                    @empty
+                        <p class="text-xs text-gray-400">Tidak ada data angkatan</p>
+                    @endforelse
+                </div>
+            </noscript>
+        </div>
+
         {{-- Turnout by Category & Faculty --}}
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="bg-white rounded-xl border border-gray-200/60 shadow-sm p-5">
