@@ -31,7 +31,7 @@
                 <button @click="switchType('DPM')"
                         :class="activeType === 'DPM' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
                         class="px-3 py-1.5 rounded-lg text-xs font-medium transition">
-                    Gubernur
+                    DPM
                 </button>
                 <button @click="switchType('FACULTY_GOVERNOR')"
                         :class="activeType === 'FACULTY_GOVERNOR' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
